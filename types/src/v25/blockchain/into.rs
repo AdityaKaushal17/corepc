@@ -14,15 +14,40 @@ impl GetBlockStats {
     pub fn into_model(self) -> Result<model::GetBlockStats, GetBlockStatsError> {
         use GetBlockStatsError as E;
 
-        // `FeeRate::sat_per_vb` returns an option if value overflows.
-        let average_fee_rate = self.average_fee_rate.and_then(FeeRate::from_sat_per_vb);
+        let average_fee_rate = self
+            .average_fee_rate
+            .map(|value| {
+                FeeRate::from_sat_per_vb(value)
+                    .ok_or(E::FeeRate { field: "average_fee_rate", value })
+            })
+            .transpose()?;
         let block_hash =
             self.block_hash.map(|h| h.parse::<BlockHash>()).transpose().map_err(E::BlockHash)?;
         let fee_rate_percentiles = self
             .fee_rate_percentiles
-            .map(|arr| arr.iter().map(|vb| FeeRate::from_sat_per_vb(*vb)).collect());
-        let max_fee_rate = self.max_fee_rate.and_then(FeeRate::from_sat_per_vb);
-        let minimum_fee_rate = self.minimum_fee_rate.and_then(FeeRate::from_sat_per_vb);
+            .map(|values| {
+                values
+                    .into_iter()
+                    .map(|value| {
+                        FeeRate::from_sat_per_vb(value)
+                            .ok_or(E::FeeRate { field: "fee_rate_percentiles", value })
+                    })
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .transpose()?;
+        let max_fee_rate = self
+            .max_fee_rate
+            .map(|value| {
+                FeeRate::from_sat_per_vb(value).ok_or(E::FeeRate { field: "max_fee_rate", value })
+            })
+            .transpose()?;
+        let minimum_fee_rate = self
+            .minimum_fee_rate
+            .map(|value| {
+                FeeRate::from_sat_per_vb(value)
+                    .ok_or(E::FeeRate { field: "minimum_fee_rate", value })
+            })
+            .transpose()?;
 
         // FIXME: Double check that these values are virtual bytes and not weight units.
         let segwit_total_weight = self.segwit_total_weight.and_then(Weight::from_vb);
