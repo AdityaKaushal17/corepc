@@ -58,10 +58,12 @@ impl BitreqHttpTransport {
         let req = match &self.basic_auth {
             Some(auth) => bitreq::Request::new(bitreq::Method::Post, &self.url)
                 .with_timeout(self.timeout)
+                .with_max_redirects(0)
                 .with_header("Authorization", auth)
                 .with_json(&req)?,
             None => bitreq::Request::new(bitreq::Method::Post, &self.url)
                 .with_timeout(self.timeout)
+                .with_max_redirects(0)
                 .with_json(&req)?,
         };
 
@@ -270,5 +272,65 @@ mod tests {
             .basic_auth("user".to_string(), None)
             .build();
         let _ = Client::with_transport(tp);
+    }
+
+    /// A redirect must not carry the `Authorization` header to another host.
+    #[cfg(not(jsonrpc_fuzz))]
+    #[test]
+    fn redirect_is_not_followed() {
+        use std::io::{ErrorKind, Read, Write};
+        use std::net::TcpListener;
+        use std::thread;
+
+        let node = TcpListener::bind("127.0.0.1:0").unwrap();
+        let node_port = node.local_addr().unwrap().port();
+        let other = TcpListener::bind("127.0.0.1:0").unwrap();
+        let other_port = other.local_addr().unwrap().port();
+        other.set_nonblocking(true).unwrap();
+
+        let server = thread::spawn(move || {
+            let (mut stream, _) = node.accept().unwrap();
+            let _ = stream.read(&mut [0u8; 4096]).unwrap();
+            let response = format!(
+                "HTTP/1.1 307 Temporary Redirect\r\nLocation: http://127.0.0.1:{}/\r\nContent-Length: 0\r\n\r\n",
+                other_port
+            );
+            stream.write_all(response.as_bytes()).unwrap();
+        });
+
+        let tp = Builder::new()
+            .timeout(Duration::from_secs(1))
+            .url(&format!("http://127.0.0.1:{}", node_port))
+            .unwrap()
+            .basic_auth("user".to_string(), Some("pass".to_string()))
+            .build();
+        let client = Client::with_transport(tp);
+        let result = client.send_request(client.build_request("uptime", None));
+        server.join().unwrap();
+
+        match other.accept() {
+            Err(e) if e.kind() == ErrorKind::WouldBlock => {}
+            Err(e) => panic!("accept failed: {}", e),
+            Ok((mut stream, _)) => {
+                stream.set_nonblocking(false).unwrap();
+                let mut buf = [0u8; 4096];
+                let n = stream.read(&mut buf).unwrap();
+                panic!(
+                    "redirect followed, other host got:\n{}",
+                    String::from_utf8_lossy(&buf[..n])
+                );
+            }
+        }
+        match result {
+            Err(crate::Error::Transport(e)) => assert!(
+                matches!(
+                    e.downcast_ref::<Error>(),
+                    Some(Error::Bitreq(bitreq::Error::TooManyRedirections))
+                ),
+                "unexpected error: {}",
+                e
+            ),
+            other => panic!("unexpected result: {:?}", other),
+        }
     }
 }

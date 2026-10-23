@@ -58,10 +58,12 @@ impl BitreqHttpTransport {
         let req = match &self.basic_auth {
             Some(auth) => bitreq::Request::new(bitreq::Method::Post, &self.url)
                 .with_timeout(self.timeout)
+                .with_max_redirects(0)
                 .with_header("Authorization", auth)
                 .with_json(&req)?,
             None => bitreq::Request::new(bitreq::Method::Post, &self.url)
                 .with_timeout(self.timeout)
+                .with_max_redirects(0)
                 .with_json(&req)?,
         };
 
