@@ -8,9 +8,9 @@ mod download {
 #[cfg(feature = "download")]
 mod download {
     use std::fs::File;
-    use std::io::{BufRead, BufReader};
+    use std::io::{BufRead, BufReader, Read};
     use std::os::unix::fs::PermissionsExt;
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::str::FromStr;
 
@@ -33,6 +33,13 @@ mod download {
         panic!("no sha256 entry for {} in electrsd/sha256", filename);
     }
 
+    fn download_dir(out_dir: &Path) -> PathBuf {
+        if let Some(path) = std::env::var_os("ELECTRSD_DOWNLOAD_DIR") {
+            return PathBuf::from(path);
+        }
+        out_dir.join("electrs")
+    }
+
     pub(crate) fn start() -> anyhow::Result<()> {
         if std::env::var_os("ELECTRSD_SKIP_DOWNLOAD").is_some() {
             return Ok(());
@@ -41,24 +48,50 @@ mod download {
         let download_filename_without_extension = electrs_name();
         let download_filename = format!("{}.zip", download_filename_without_extension);
         let expected_hash = get_expected_sha256(&download_filename)?;
-        let out_dir = std::env::var_os("OUT_DIR").unwrap();
-        let electrs_exe_home = Path::new(&out_dir).join("electrs");
+        let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+        let electrs_exe_home = download_dir(&out_dir);
         let destination_filename =
             electrs_exe_home.join(&download_filename_without_extension).join("electrs");
 
         if !destination_filename.exists() {
             println!("filename:{} version:{} hash:{}", download_filename, VERSION, expected_hash);
 
-            let download_endpoint =
-                std::env::var("ELECTRSD_DOWNLOAD_ENDPOINT").unwrap_or(GITHUB_URL.to_string());
-            let url = format!("{}/{}", download_endpoint, download_filename);
+            let (file_or_url, archive_bytes) = match std::env::var("ELECTRSD_TARBALL_FILE") {
+                Err(_) => {
+                    let download_endpoint = std::env::var("ELECTRSD_DOWNLOAD_ENDPOINT")
+                        .unwrap_or(GITHUB_URL.to_string());
 
-            let downloaded_bytes = bitreq::get(url.clone()).send()?.into_bytes();
+                    let url = format!("{}/{}", download_endpoint, download_filename);
+                    let resp = bitreq::get(&url)
+                        .send()
+                        .with_context(|| format!("cannot reach url {}", url))?;
+                    assert_eq!(resp.status_code, 200, "url {} didn't return 200", url);
 
-            let downloaded_hash = sha256::Hash::hash(&downloaded_bytes);
-            assert_eq!(expected_hash, downloaded_hash, "expected hash of {} is not matching", url);
-            let archive_path = Path::new(&out_dir).join(&download_filename);
-            std::fs::write(&archive_path, &downloaded_bytes)?;
+                    (url, resp.as_bytes().to_vec())
+                }
+                Ok(path) => {
+                    let f = File::open(&path).with_context(|| {
+                        format!(
+                            "Cannot find {:?} specified with env var ELECTRSD_TARBALL_FILE",
+                            &path
+                        )
+                    })?;
+                    let mut reader = BufReader::new(f);
+                    let mut buffer = Vec::new();
+                    reader.read_to_end(&mut buffer)?;
+                    (path, buffer)
+                }
+            };
+
+            let downloaded_hash = sha256::Hash::hash(&archive_bytes);
+            assert_eq!(
+                expected_hash, downloaded_hash,
+                "expected hash of {} is not matching",
+                file_or_url
+            );
+
+            let archive_path = out_dir.join(&download_filename);
+            std::fs::write(&archive_path, &archive_bytes)?;
             let output = Command::new("unzip")
                 .arg("-p")
                 .arg(&archive_path)
