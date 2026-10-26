@@ -39,9 +39,6 @@ jobs:
   Lint:
     name: Lint - nightly toolchain
     runs-on: debian-trixie
-    env:
-      BITCOIND_SKIP_DOWNLOAD: "1"
-      ELECTRSD_SKIP_DOWNLOAD: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -65,9 +62,6 @@ jobs:
   Docs:
     name: Docs
     runs-on: debian-trixie
-    env:
-      BITCOIND_SKIP_DOWNLOAD: "1"
-      ELECTRSD_SKIP_DOWNLOAD: "1"
     strategy:
       fail-fast: false
       matrix:
