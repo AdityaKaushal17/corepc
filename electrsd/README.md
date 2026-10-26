@@ -15,12 +15,14 @@ assert_eq!(header.height, 0);
 
 ## Automatic binaries download
 
+Enable the `download` feature to fetch electrs. Enable `bitcoind_download` to fetch Bitcoin Core via the `bitcoind` dependency.
+
 Automatic downloads require `unzip` in `PATH` to extract the downloaded binary.
 
 In your project Cargo.toml, activate the following features
 
 ```yml
-electrsd = { version= "0.23", features = ["bitcoind_30_2", "bitcoin_download", "electrs_0_9_1"] }
+electrsd = { version = "0.44", features = ["bitcoind_30_2", "bitcoind_download", "electrs_0_9_1", "download"] }
 ```
 
 Then use it:
@@ -30,11 +32,11 @@ use bitcoind::P2P;
 use electrsd::electrum_client::ElectrumApi;
 
 fn main() {
-    let bitcoind_exe = bitcoind::downloaded_exe_path().expect("bitcoind version feature must be enabled");
+    let bitcoind_exe = bitcoind::downloaded_exe_path().expect("bitcoind download feature must be enabled");
     let mut conf = bitcoind::Conf::default();
     conf.p2p = P2P::Yes;
     let bitcoind = bitcoind::BitcoinD::with_conf(&bitcoind_exe, &conf).unwrap();
-    let electrs_exe = electrsd::downloaded_exe_path().expect("electrs version feature must be enabled");
+    let electrs_exe = electrsd::downloaded_exe_path().expect("electrs download feature must be enabled");
     let electrsd = electrsd::ElectrsD::new(&electrs_exe, &bitcoind).unwrap();
     let header = electrsd.client.block_headers_subscribe().unwrap();
     assert_eq!(header.height, 1);
