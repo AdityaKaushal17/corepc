@@ -106,7 +106,7 @@ mod download {
 
             println!("filename:{} version:{} hash:{}", download_filename, VERSION, expected_hash);
 
-            let (file_or_url, tarball_bytes) = match std::env::var("BITCOIND_TARBALL_FILE") {
+            let (file_or_url, archive_bytes) = match std::env::var("BITCOIND_TARBALL_FILE") {
                 Err(_) => {
                     let download_endpoint = std::env::var("BITCOIND_DOWNLOAD_ENDPOINT")
                         .unwrap_or("https://bitcoincore.org/bin".to_owned());
@@ -136,15 +136,15 @@ mod download {
                 }
             };
 
-            let tarball_hash = sha256::Hash::hash(&tarball_bytes);
+            let downloaded_hash = sha256::Hash::hash(&archive_bytes);
             assert_eq!(
-                expected_hash, tarball_hash,
+                expected_hash, downloaded_hash,
                 "expected hash of {} is not matching",
                 file_or_url
             );
 
             let archive_path = out_dir.join(&download_filename);
-            std::fs::write(&archive_path, &tarball_bytes)?;
+            std::fs::write(&archive_path, &archive_bytes)?;
             let mut command = Command::new("tar");
             command.arg("-xf").arg(&archive_path).arg("-C").arg(&bitcoin_exe_home);
             if cfg!(target_os = "windows") {
