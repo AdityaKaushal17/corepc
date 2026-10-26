@@ -622,11 +622,12 @@ impl From<corepc_regtest_client::Error> for Error {
     fn from(e: corepc_regtest_client::Error) -> Self { Error::Rpc(e) }
 }
 
-/// Provide the bitcoind executable path if a version feature has been specified.
+/// Provide the bitcoind executable path if the `download` feature is enabled.
 #[cfg(not(feature = "download"))]
 pub fn downloaded_exe_path() -> anyhow::Result<String> { Err(Error::NoFeature.into()) }
 
-/// Provide the bitcoind executable path if a version feature has been specified.
+/// Provide the bitcoind executable path if the `download` feature is enabled,
+/// `BITCOIND_SKIP_DOWNLOAD` is unset, and the downloaded file exists.
 #[cfg(feature = "download")]
 pub fn downloaded_exe_path() -> anyhow::Result<String> {
     if std::env::var_os("BITCOIND_SKIP_DOWNLOAD").is_some() {
@@ -649,15 +650,18 @@ pub fn downloaded_exe_path() -> anyhow::Result<String> {
         path.push("bitcoind");
     }
 
-    let path = format!("{}", path.display());
-    Ok(path)
+    if !path.is_file() {
+        return Err(Error::NoBitcoindExecutableFound.into());
+    }
+
+    Ok(path.display().to_string())
 }
 
 /// Returns the daemon `bitcoind` executable with the following precedence:
 ///
 /// 1) If it's specified in the `BITCOIND_EXE` env var.
-/// 2) If there is no env var but the auto-download feature is enabled, returns the
-///    path of the downloaded executable.
+/// 2) If there is no env var but the `download` feature is enabled (and skip is unset),
+///    returns the path of the downloaded executable when that file exists.
 /// 3) If neither of the precedent are available, the `bitcoind` executable is searched in the `PATH`.
 pub fn exe_path() -> anyhow::Result<String> {
     if let Ok(path) = std::env::var("BITCOIND_EXE") {
