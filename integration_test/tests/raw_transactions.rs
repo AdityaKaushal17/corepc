@@ -183,6 +183,24 @@ fn raw_transactions__decode_psbt__modelled() {
 }
 
 #[test]
+fn raw_transactions__decode_psbt__unknown__modelled() {
+    let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
+    node.fund_wallet();
+
+    let mut psbt = create_a_psbt(&node);
+    let unknown_key = psbt::raw::Key { type_value: 0x20, key: vec![0xfd, 0x01, 0x00] };
+    let unknown_value = vec![0x01, 0x02, 0x03];
+    psbt.unknown.insert(unknown_key.clone(), unknown_value.clone());
+
+    let encoded = psbt.to_string();
+    let json: DecodePsbt = node.client.decode_psbt(&encoded).expect("decodepsbt");
+    let model: Result<mtype::DecodePsbt, DecodePsbtError> = json.into_model();
+    let decoded = model.unwrap();
+
+    assert_eq!(decoded.psbt.unknown.get(&unknown_key), Some(&unknown_value));
+}
+
+#[test]
 fn raw_transactions__decode_raw_transaction__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
