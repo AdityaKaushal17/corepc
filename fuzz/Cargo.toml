@@ -13,8 +13,8 @@ cargo-fuzz = true
 honggfuzz = { version = "0.5.55", default-features = false }
 jsonrpc = { path = "../jsonrpc", features = ["bitreq_http"] }
 
-serde = { version = "1.0.103", features = [ "derive" ] }
-serde_json = "1.0"
+serde = { version = "1.0.194", features = [ "derive" ] }
+serde_json = "1.0.117"
 
 [target.'cfg(fuzzing_debug)'.dependencies]
 memmap2 = "0.9.11"

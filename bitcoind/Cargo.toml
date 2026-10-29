@@ -15,9 +15,9 @@ exclude = ["tests", "contrib"]
 [dependencies]
 anyhow = { version = "1.0.103", default-features = false, features = ["std"] }
 corepc-regtest-client = { version = "0.18.0", path = "../regtest-client" }
-log = { version = "0.4", default-features = false }
+log = { version = "0.4.8", default-features = false }
 serde_json = { version = "1.0.117", default-features = false }
-tempfile = { version = "3", default-features = false }
+tempfile = { version = "3.7.0", default-features = false }
 which = { version = "3.1.1", default-features = false }
 
 [dev-dependencies]

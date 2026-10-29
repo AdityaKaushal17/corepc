@@ -33,15 +33,15 @@ simple_uds = []
 proxy = ["socks"]
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = [ "raw_value" ] }
+serde = { version = "1.0.194", features = ["derive"] }
+serde_json = { version = "1.0.117", features = [ "raw_value" ] }
 
 base64 = { version = "0.22.1", optional = true }
 bitreq = { version = "0.4.0", path = "../bitreq", features = ["json-using-serde"], optional = true }
 socks = { version = "0.3.4", optional = true}
 
 [dev-dependencies]
-futures = "0.3"
+futures = "0.3.11"
 
 [lints.rust]
 unexpected_cfgs = { level = "deny", check-cfg = ['cfg(jsonrpc_fuzz)'] }
