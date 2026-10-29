@@ -29,8 +29,6 @@ use log::{debug, error, warn};
 #[rustfmt::skip] // Keep public re-exports separate.
 pub use error::Error;
 
-const IS_ALL_FEATURES_BUILD: bool = cfg!(feature = "all_features");
-
 /// Electrs configuration parameters, implements a convenient [Default] for most common use.
 ///
 /// Default values:
@@ -87,9 +85,8 @@ impl Default for Conf<'_> {
         #[allow(unused_mut)]
         let mut args = vec![];
 
-        let should_version_use_verbose_flag =
-            cfg!(any(feature = "electrs_0_9_1", feature = "electrs_0_8_10"));
-        if !IS_ALL_FEATURES_BUILD && should_version_use_verbose_flag {
+        // `-vvv` was removed in electrs 0.9.11.
+        if cfg!(all(feature = "electrs_0_8_10", not(feature = "electrs_0_9_11"))) {
             args.push("-vvv");
         }
 
@@ -190,8 +187,7 @@ impl ElectrsD {
 
         let p2p_socket;
 
-        let should_version_use_jsonrpc_import = cfg!(feature = "electrs_0_8_10");
-        if !IS_ALL_FEATURES_BUILD && should_version_use_jsonrpc_import {
+        if cfg!(all(feature = "electrs_0_8_10", not(feature = "electrs_0_9_1"))) {
             args.push("--jsonrpc-import");
         } else {
             args.push("--daemon-p2p-addr");
@@ -245,18 +241,14 @@ impl ElectrsD {
                     return Err(Error::EarlyExit(status).into());
                 }
             }
-            let client_result = if !IS_ALL_FEATURES_BUILD
-                && cfg!(any(
-                    feature = "electrs_0_8_10",
-                    feature = "electrs_0_9_1",
-                    feature = "electrs_0_9_11"
-                )) {
-                // Old electrs servers do not handle v0.25 protocol negotiation reliably.
-                // Build RawClient directly from a plaintext stream to preserve previous behavior.
-                TcpStream::connect(&electrum_url).map(RawClient::from).map_err(Into::into)
-            } else {
-                RawClient::new(&electrum_url, Some(Duration::from_secs(3)), None)
-            };
+            let client_result =
+                if cfg!(all(feature = "electrs_0_8_10", not(feature = "electrs_0_10_6"))) {
+                    // Old electrs servers do not handle v0.25 protocol negotiation reliably.
+                    // Build RawClient directly from a plaintext stream to preserve previous behavior.
+                    TcpStream::connect(&electrum_url).map(RawClient::from).map_err(Into::into)
+                } else {
+                    RawClient::new(&electrum_url, Some(Duration::from_secs(3)), None)
+                };
 
             match client_result {
                 Ok(client) => break client,
@@ -419,7 +411,7 @@ mod test {
     use electrum_client::ElectrumApi;
     use log::{debug, log_enabled, Level};
 
-    use crate::{exe_path, ElectrsD, IS_ALL_FEATURES_BUILD};
+    use crate::{exe_path, ElectrsD};
 
     #[test]
     #[ignore] // launch singularly since env are globals
@@ -473,8 +465,7 @@ mod test {
         debug!("electrs: {}", &electrs_exe);
         let mut conf = bitcoind::Conf::default();
         conf.view_stdout = log_enabled!(Level::Debug);
-        let should_version_use_p2p = !cfg!(any(feature = "electrs_0_8_10"));
-        if IS_ALL_FEATURES_BUILD || should_version_use_p2p {
+        if !cfg!(all(feature = "electrs_0_8_10", not(feature = "electrs_0_9_1"))) {
             conf.p2p = P2P::Yes;
         }
         let bitcoind = bitcoind::BitcoinD::with_conf(&bitcoind_exe, &conf).unwrap();

@@ -27,15 +27,25 @@ anyhow = { version = "1.0.103", default-features = false, features = ["std"], op
 bitcoin_hashes = { version = "0.14", optional = true }
 bitreq = { version = "0.4.3", path = "../bitreq", optional = true, features = ["https"] }
 
+# Please note, it is expected that a single version feature will be enabled however if you enable
+# multiple the highest version number will take precedence.
+#
+# - `cargo test --features=latest,download` to download the latest version of electrs that we support.
+# - `cargo test --features=electrs_0_9_1,download` to download electrs `v0.9.1`.
+# - `cargo test --features=electrs_0_10_6` to use `electrs` from the host environment (`ELECTRS_EXEC` or `PATH`).
+# - `cargo test` is equivalent to `cargo test --features=electrs_0_8_10`.
+# - `cargo test --no-default-features` does not build, you MUST enable a version feature.
 [features]
-default = ["electrs_0_10_6"]
+default = ["electrs_0_8_10"]
+latest = ["electrs_0_10_6"]
 
 download = ["anyhow", "bitcoin_hashes", "bitreq"]
 
+# We support all releases of electrs listed here, later versions enable earlier ones.
+electrs_0_10_6 = ["electrs_0_9_11"]
+electrs_0_9_11 = ["electrs_0_9_1"]
+electrs_0_9_1 = ["electrs_0_8_10"]
 electrs_0_8_10 = []
-electrs_0_9_1 = []
-electrs_0_9_11 = []
-electrs_0_10_6 = []
 
 bitcoind_download = ["bitcoind/download"]
 
@@ -54,16 +64,13 @@ bitcoind_0_19_1 = ["bitcoind/0_19_1"]
 bitcoind_0_18_1 = ["bitcoind/0_18_1"]
 bitcoind_0_17_2 = ["bitcoind/0_17_2"]
 
-# This flag should never be manually set. Used to handle `--all-features` was used.
-all_features = []
-
 [package.metadata.docs.rs]
 features = ["electrs_0_10_6"]
 rustdoc-args = ["--cfg", "docsrs"]
 
 [package.metadata.rbmt.lint]
 # The electrsd crate requires a version feature to compile
-features = ["electrs_0_10_6"]
+features = ["latest"]
 # Duplicates from build-dep/dep splits, --target=all, or upstream version conflicts.
 allowed_duplicates = [
     "anyhow",           # build-dep and regular dep, same version
