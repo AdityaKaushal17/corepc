@@ -160,7 +160,7 @@ impl GetAddressInfoEmbedded {
 impl GetReceivedByLabel {
     /// Converts version specific type to a version nonspecific, more strongly typed type.
     pub fn into_model(self) -> Result<model::GetReceivedByLabel, ParseAmountError> {
-        let amount = bitcoin::Amount::from_btc(self.0)?;
+        let amount = Amount::from_btc(self.0)?;
         Ok(model::GetReceivedByLabel(amount))
     }
 }
