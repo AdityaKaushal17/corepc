@@ -88,7 +88,7 @@ impl Default for Conf<'_> {
         let mut args = vec![];
 
         let should_version_use_verbose_flag =
-            cfg!(any(feature = "electrs_0_9_1", feature = "electrs_0_8_10", feature = "legacy"));
+            cfg!(any(feature = "electrs_0_9_1", feature = "electrs_0_8_10"));
         if !IS_ALL_FEATURES_BUILD && should_version_use_verbose_flag {
             args.push("-vvv");
         }
@@ -180,15 +180,8 @@ impl ElectrsD {
         args.push("--network");
         args.push(conf.network);
 
-        let cookie_flag;
-        let cookie_val = if !IS_ALL_FEATURES_BUILD && cfg!(feature = "legacy") {
-            cookie_flag = "--cookie";
-            std::fs::read_to_string(&bitcoind.params.cookie_file)?
-        } else {
-            cookie_flag = "--cookie-file";
-            bitcoind.params.cookie_file.display().to_string()
-        };
-        args.push(cookie_flag);
+        args.push("--cookie-file");
+        let cookie_val = bitcoind.params.cookie_file.display().to_string();
         args.push(&cookie_val);
 
         args.push("--daemon-rpc-addr");
@@ -197,8 +190,7 @@ impl ElectrsD {
 
         let p2p_socket;
 
-        let should_version_use_jsonrpc_import =
-            cfg!(any(feature = "electrs_0_8_10", feature = "legacy"));
+        let should_version_use_jsonrpc_import = cfg!(feature = "electrs_0_8_10");
         if !IS_ALL_FEATURES_BUILD && should_version_use_jsonrpc_import {
             args.push("--jsonrpc-import");
         } else {
@@ -481,8 +473,7 @@ mod test {
         debug!("electrs: {}", &electrs_exe);
         let mut conf = bitcoind::Conf::default();
         conf.view_stdout = log_enabled!(Level::Debug);
-        let should_version_use_p2p =
-            !cfg!(any(feature = "electrs_0_8_10"));
+        let should_version_use_p2p = !cfg!(any(feature = "electrs_0_8_10"));
         if IS_ALL_FEATURES_BUILD || should_version_use_p2p {
             conf.p2p = P2P::Yes;
         }

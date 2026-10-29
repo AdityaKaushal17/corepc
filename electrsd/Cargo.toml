@@ -30,8 +30,6 @@ bitreq = { version = "0.4.3", path = "../bitreq", optional = true, features = ["
 [features]
 default = ["electrs_0_10_6"]
 
-legacy = []
-
 download = ["anyhow", "bitcoin_hashes", "bitreq"]
 
 electrs_0_8_10 = []
