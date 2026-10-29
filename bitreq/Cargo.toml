@@ -29,7 +29,7 @@ rustls-webpki = { version = "0.103.16", default-features = false, optional = tru
 native-tls = { version = "0.2", default-features = false, optional = true }
 
 # For the async feature:
-tokio = { version = "1.0", default-features = false, features = ["rt", "net", "io-util", "time", "sync"], optional = true }
+tokio = { version = "1.51.6", default-features = false, features = ["rt", "net", "io-util", "time", "sync"], optional = true }
 tokio-rustls = { version = "0.26.4", default-features = false, optional = true }
 tokio-native-tls = { version = "0.3", default-features = false, optional = true }
 
@@ -37,7 +37,7 @@ log = { version = "0.4.0", default-features = false, optional = true }
 
 [dev-dependencies]
 tiny_http = "0.12"
-tokio = { version = "1.0", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+tokio = { version = "1.51.6", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
 proptest = { version = "1", default-features = false, features = ["std"] }
 url = { version = "2.4" }
 
