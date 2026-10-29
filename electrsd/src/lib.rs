@@ -198,7 +198,7 @@ impl ElectrsD {
         let p2p_socket;
 
         let should_version_use_jsonrpc_import =
-            cfg!(any(feature = "electrs_0_8_10", feature = "esplora_a33e97e1", feature = "legacy"));
+            cfg!(any(feature = "electrs_0_8_10", feature = "legacy"));
         if !IS_ALL_FEATURES_BUILD && should_version_use_jsonrpc_import {
             args.push("--jsonrpc-import");
         } else {
@@ -482,7 +482,7 @@ mod test {
         let mut conf = bitcoind::Conf::default();
         conf.view_stdout = log_enabled!(Level::Debug);
         let should_version_use_p2p =
-            !cfg!(any(feature = "electrs_0_8_10", feature = "esplora_a33e97e1"));
+            !cfg!(any(feature = "electrs_0_8_10"));
         if IS_ALL_FEATURES_BUILD || should_version_use_p2p {
             conf.p2p = P2P::Yes;
         }
