@@ -19,7 +19,9 @@ pub use self::error::{
     TaprootScriptError, TaprootBip32DerivsError, ControlBlocksError, TaprootLeafError
 };
 // Re-export types that appear in the public API of this module.
-pub use super::{Bip32DerivError, PartialSignatureError, RawTransactionError, WitnessUtxoError};
+pub use super::{
+    Bip32DerivError, PartialSignatureError, RawTransactionError, UnknownMapError, WitnessUtxoError,
+};
 pub use crate::psbt::{Bip32Deriv, PsbtScript, RawTransaction, WitnessUtxo};
 
 /// Result of JSON-RPC method `decodepsbt`.
