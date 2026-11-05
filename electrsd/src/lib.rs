@@ -5,6 +5,7 @@
 
 mod error;
 mod ext;
+#[cfg_attr(not(feature = "download"), allow(dead_code))] // Only used to select the download.
 mod versions;
 
 pub extern crate bitcoind;
@@ -317,19 +318,52 @@ impl Drop for ElectrsD {
     fn drop(&mut self) { let _ = self.kill(); }
 }
 
-/// Provide the electrs executable path if a version feature has been specified and `ELECTRSD_SKIP_DOWNLOAD` is not set.
-pub fn downloaded_exe_path() -> Option<String> {
-    if std::env::var_os("ELECTRSD_SKIP_DOWNLOAD").is_none() {
-        Some(format!("{}/electrs/{}/electrs", env!("OUT_DIR"), versions::electrs_name(),))
-    } else {
-        None
+#[cfg(feature = "download")]
+impl ElectrsD {
+    /// Create `ElectrsD` with the downloaded executable.
+    pub fn from_downloaded(bitcoind: &BitcoinD) -> anyhow::Result<ElectrsD> {
+        ElectrsD::new(downloaded_exe_path()?, bitcoind)
     }
+
+    /// Create `ElectrsD` with the downloaded executable and given [`Conf`].
+    pub fn from_downloaded_with_conf(bitcoind: &BitcoinD, conf: &Conf) -> anyhow::Result<ElectrsD> {
+        ElectrsD::with_conf(downloaded_exe_path()?, bitcoind, conf)
+    }
+}
+
+/// Provide the electrs executable path if the `download` feature is enabled.
+#[cfg(not(feature = "download"))]
+pub fn downloaded_exe_path() -> anyhow::Result<String> { Err(Error::NoFeature.into()) }
+
+/// Provide the electrs executable path if the `download` feature is enabled,
+/// `ELECTRSD_SKIP_DOWNLOAD` is unset, and the downloaded file exists.
+#[cfg(feature = "download")]
+pub fn downloaded_exe_path() -> anyhow::Result<String> {
+    if std::env::var_os("ELECTRSD_SKIP_DOWNLOAD").is_some() {
+        return Err(Error::SkipDownload.into());
+    }
+
+    let mut path: PathBuf = if let Ok(dir) = std::env::var("ELECTRSD_DOWNLOAD_DIR") {
+        dir.into()
+    } else {
+        let mut p: PathBuf = env!("OUT_DIR").into();
+        p.push("electrs");
+        p
+    };
+    path.push(versions::electrs_name());
+    path.push("electrs");
+
+    if !path.is_file() {
+        return Err(Error::NoElectrsExecutableFound.into());
+    }
+    Ok(path.display().to_string())
 }
 
 /// Returns the daemon `electrs` executable with the following precedence:
 ///
-/// 1) If it's specified in the `ELECTRS_EXEC` or in `ELECTRS_EXE` env var (errors if both env vars are present)
-/// 2) If there is no env var but an auto-download feature such as `electrs_0_9_11` is enabled, returns the path of the downloaded executabled when that file exists
+/// 1) If it's specified in the `ELECTRS_EXEC` or in the deprecated `ELECTRS_EXE` env var (errors if both env vars are present)
+/// 2) If there is no env var but the `download` feature is enabled (and skip is unset),
+///    returns the path of the downloaded executable when that file exists
 /// 3) If neither of the precedent are available, the `electrs` executable is searched in the `PATH`
 pub fn exe_path() -> anyhow::Result<String> {
     if let (Ok(_), Ok(_)) = (std::env::var("ELECTRS_EXEC"), std::env::var("ELECTRS_EXE")) {
@@ -341,10 +375,8 @@ pub fn exe_path() -> anyhow::Result<String> {
     if let Ok(path) = std::env::var("ELECTRS_EXE") {
         return Ok(path);
     }
-    if let Some(path) = downloaded_exe_path() {
-        if std::path::Path::new(&path).is_file() {
-            return Ok(path);
-        }
+    if let Ok(path) = downloaded_exe_path() {
+        return Ok(path);
     }
     // Manually search for electrs in PATH
     let path_var = env::var("PATH").map_err(|_| Error::NoElectrsExecutableFound)?;

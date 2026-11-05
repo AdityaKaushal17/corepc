@@ -15,12 +15,14 @@ assert_eq!(header.height, 0);
 
 ## Automatic binaries download
 
+Enable the `download` feature to fetch electrs. Enable `bitcoind_download` to fetch Bitcoin Core via the `bitcoind` dependency.
+
 Automatic downloads require `unzip` in `PATH` to extract the downloaded binary.
 
 In your project Cargo.toml, activate the following features
 
 ```yml
-electrsd = { version= "0.23", features = ["bitcoind_30_2", "bitcoin_download", "electrs_0_9_1"] }
+electrsd = { version = "0.44", features = ["bitcoind_30_2", "bitcoind_download", "electrs_0_9_1", "download"] }
 ```
 
 Then use it:
@@ -30,11 +32,11 @@ use bitcoind::P2P;
 use electrsd::electrum_client::ElectrumApi;
 
 fn main() {
-    let bitcoind_exe = bitcoind::downloaded_exe_path().expect("bitcoind version feature must be enabled");
+    let bitcoind_exe = bitcoind::downloaded_exe_path().expect("bitcoind download feature must be enabled");
     let mut conf = bitcoind::Conf::default();
     conf.p2p = P2P::Yes;
     let bitcoind = bitcoind::BitcoinD::with_conf(&bitcoind_exe, &conf).unwrap();
-    let electrs_exe = electrsd::downloaded_exe_path().expect("electrs version feature must be enabled");
+    let electrs_exe = electrsd::downloaded_exe_path().expect("electrs download feature must be enabled");
     let electrsd = electrsd::ElectrsD::new(&electrs_exe, &bitcoind).unwrap();
     let header = electrsd.client.block_headers_subscribe().unwrap();
     assert_eq!(header.height, 1);
@@ -58,11 +60,11 @@ let bitcoind = bitcoind::BitcoinD::with_conf(bitcoind::exe_path().unwrap(), &con
 let electrsd = electrsd::ElectrsD::new(electrsd::exe_path().unwrap(), &bitcoind).unwrap();
 ```
 
-Startup options could be configured via the `Conf` struct using `electrsD::with_conf` or `electrsD::from_downloaded_with_conf`.
+Startup options could be configured via the `Conf` struct using `ElectrsD::with_conf` or, when the `download` feature is enabled, `ElectrsD::from_downloaded` / `ElectrsD::from_downloaded_with_conf`.
 
 ## Nix
 
-For determinisim, in nix you cannot hit the internet within the `build.rs`. Moreover, some downstream crates cannot remove the auto-download feature from their dev-deps. In this case you can set the `ELECTRSD_SKIP_DOWNLOAD` env var and provide the electrs executable in the `PATH` (or skip the test execution).
+For determinisim, in nix you cannot hit the internet within the `build.rs`. Moreover, some downstream crates cannot remove the auto-download feature from their dev-deps. In this case you can set the `ELECTRSD_SKIP_DOWNLOAD` env var and provide the electrs executable via `ELECTRS_EXEC` / `PATH` (or skip the test execution).
 
 ## Issues with traditional approach
 
@@ -78,7 +80,7 @@ I used integration testing based on external bash script launching needed extern
   * electrsd use a temporary directory as db dir
   * A free port is asked to the OS (a very low probability race condition is still possible)
   * The process is killed when the struct goes out of scope no matter how the test finishes
-  * Automatically download `electrs` executable with enabled features. Since there are no official binaries, they are built using the [manual workflow](.github/workflows/build_electrs.yml) under this project. Supported version are:
+  * Download the `electrs` executable when the `download` feature is enabled together with one of the version features below. Since there are no official binaries, they are built by the upstream [electrsd](https://github.com/RCasatta/electrsd/releases/tag/electrs_releases) project. Supported versions are:
     * [electrs 0.10.6](https://github.com/romanz/electrs/releases/tag/v0.10.6) (feature=electrs_0_10_6)
     * [electrs 0.9.11](https://github.com/romanz/electrs/releases/tag/v0.9.11) (feature=electrs_0_9_11)
     * [electrs 0.9.1](https://github.com/romanz/electrs/releases/tag/v0.9.1) (feature=electrs_0_9_1)

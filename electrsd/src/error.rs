@@ -24,8 +24,14 @@ pub enum Error {
     /// (no feature, no `ELECTRS_EXEC`, no `electrs` in `PATH` )
     NoElectrsExecutableFound,
 
-    /// Returned if both env vars `ELECTRS_EXEC` and `ELECTRS_EXE` are found
+    /// Returned if both env vars `ELECTRS_EXEC` and deprecated `ELECTRS_EXE` are found
     BothEnvVars,
+
+    /// Returned when calling methods requiring a feature to be activated, but it's not.
+    NoFeature,
+
+    /// Returned when expecting an auto-downloaded executable but `ELECTRSD_SKIP_DOWNLOAD` env var is set.
+    SkipDownload,
 }
 
 impl std::error::Error for Error {

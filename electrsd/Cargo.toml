@@ -32,16 +32,15 @@ default = ["electrs_0_10_6"]
 
 legacy = []
 
-# download is not supposed to be used directly only through selecting one of the version feature
 download = ["anyhow", "bitcoin_hashes", "bitreq"]
 
-esplora_a33e97e1 = ["download", "legacy"]
-electrs_0_8_10 = ["download"]
-electrs_0_9_1 = ["download"]
-electrs_0_9_11 = ["download"]
-electrs_0_10_6 = ["download"]
+esplora_a33e97e1 = ["legacy"]
+electrs_0_8_10 = []
+electrs_0_9_1 = []
+electrs_0_9_11 = []
+electrs_0_10_6 = []
 
-bitcoind_download = ["bitcoind/download", "download"]
+bitcoind_download = ["bitcoind/download"]
 
 bitcoind_30_2 = ["bitcoind/30_2"]
 bitcoind_29_0 = ["bitcoind/29_0"]
