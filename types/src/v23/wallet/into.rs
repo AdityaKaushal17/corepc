@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 
 use bitcoin::consensus::encode;
-use bitcoin::{Address, BlockHash, ScriptBuf, SignedAmount, Transaction, Txid};
+use bitcoin::{Address, Amount, BlockHash, ScriptBuf, SignedAmount, Transaction, Txid};
 
 use super::{
     AddMultisigAddress, AddMultisigAddressError, GetTransaction, GetTransactionError,
@@ -99,11 +99,11 @@ impl GetWalletInfo {
         use GetWalletInfoError as E;
 
         let wallet_version = crate::to_u32(self.wallet_version, "wallet_version")?;
-        let balance = bitcoin::Amount::from_btc(self.balance).map_err(E::Balance)?;
+        let balance = Amount::from_btc(self.balance).map_err(E::Balance)?;
         let unconfirmed_balance =
-            bitcoin::Amount::from_btc(self.unconfirmed_balance).map_err(E::UnconfirmedBalance)?;
+            Amount::from_btc(self.unconfirmed_balance).map_err(E::UnconfirmedBalance)?;
         let immature_balance =
-            bitcoin::Amount::from_btc(self.immature_balance).map_err(E::ImmatureBalance)?;
+            Amount::from_btc(self.immature_balance).map_err(E::ImmatureBalance)?;
         let tx_count = crate::to_u32(self.tx_count, "tx_count")?;
         let keypool_oldest =
             self.keypool_oldest.map(|v| crate::to_u32(v, "keypool_oldest")).transpose()?;

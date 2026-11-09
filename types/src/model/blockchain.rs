@@ -415,7 +415,7 @@ pub struct GetBlockStats {
     /// The block hash (to check for potential reorgs).
     pub block_hash: Option<BlockHash>,
     /// Feerates at the 10th, 25th, 50th, 75th, and 90th percentile weight unit (in satoshis per virtual byte).
-    pub fee_rate_percentiles: Option<Vec<Option<FeeRate>>>,
+    pub fee_rate_percentiles: Option<Vec<FeeRate>>,
     /// The height of the block.
     pub height: Option<u32>,
     /// The number of inputs (excluding coinbase).
