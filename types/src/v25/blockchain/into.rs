@@ -50,8 +50,16 @@ impl GetBlockStats {
             .transpose()?;
 
         // FIXME: Double check that these values are virtual bytes and not weight units.
-        let segwit_total_weight = self.segwit_total_weight.and_then(Weight::from_vb);
-        let total_weight = self.total_weight.and_then(Weight::from_vb);
+        let segwit_total_weight = self
+            .segwit_total_weight
+            .map(|value| {
+                Weight::from_vb(value).ok_or(E::Weight { field: "segwit_total_weight", value })
+            })
+            .transpose()?;
+        let total_weight = self
+            .total_weight
+            .map(|value| Weight::from_vb(value).ok_or(E::Weight { field: "total_weight", value }))
+            .transpose()?;
 
         Ok(model::GetBlockStats {
             average_fee: self.average_fee.map(Amount::from_sat),

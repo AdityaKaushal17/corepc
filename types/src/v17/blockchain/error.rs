@@ -205,6 +205,8 @@ pub enum GetBlockStatsError {
     BlockHash(hex::HexToArrayError),
     /// A fee-rate field cannot be represented.
     FeeRate { field: &'static str, value: u64 },
+    /// A weight field cannot be represented.
+    Weight { field: &'static str, value: u64 },
 }
 
 impl fmt::Display for GetBlockStatsError {
@@ -215,6 +217,8 @@ impl fmt::Display for GetBlockStatsError {
                 write_err!(f, "conversion of the `block_hash` field failed"; e),
             Self::FeeRate { field, value } =>
                 write!(f, "fee rate in `{}` cannot be represented (value: {})", field, value),
+            Self::Weight { field, value } =>
+                write!(f, "weight in `{}` cannot be represented (value: {})", field, value),
         }
     }
 }
@@ -226,6 +230,7 @@ impl std::error::Error for GetBlockStatsError {
             Self::Numeric(ref e) => Some(e),
             Self::BlockHash(ref e) => Some(e),
             Self::FeeRate { .. } => None,
+            Self::Weight { .. } => None,
         }
     }
 }
