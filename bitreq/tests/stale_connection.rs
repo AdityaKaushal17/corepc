@@ -66,7 +66,7 @@ async fn handle_one_request(mut sock: TcpStream, bodies: Arc<Mutex<Vec<Vec<u8>>>
                 // than an orderly shutdown, so the client's next write on the cached connection
                 // fails immediately. An orderly FIN instead leaves the client's socket writable.
                 if reset {
-                    let _ = sock.set_linger(Some(Duration::ZERO));
+                    let _ = sock.set_zero_linger();
                 }
                 return;
             }
