@@ -1,5 +1,9 @@
 [workspace]
 members = ["bitcoind", "bitreq", "client", "regtest-client", "electrsd", "fuzz", "jsonrpc", "types"]
+# bitcoind and electrsd tests need an external daemon binary, so they are
+# left out of the default test run; run them per crate, e.g.
+# `cargo test --manifest-path bitcoind/Cargo.toml`.
+default-members = ["bitreq", "client", "regtest-client", "fuzz", "jsonrpc", "types"]
 exclude = ["integration_test", "verify"]
 resolver = "2"
 
