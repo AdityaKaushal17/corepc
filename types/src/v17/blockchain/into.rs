@@ -253,8 +253,16 @@ impl GetBlockStats {
             .transpose()?;
 
         // FIXME: Double check that these values are virtual bytes and not weight units.
-        let segwit_total_weight = self.segwit_total_weight.and_then(Weight::from_vb);
-        let total_weight = self.total_weight.and_then(Weight::from_vb);
+        let segwit_total_weight = self
+            .segwit_total_weight
+            .map(|value| {
+                Weight::from_vb(value).ok_or(E::Weight { field: "segwit_total_weight", value })
+            })
+            .transpose()?;
+        let total_weight = self
+            .total_weight
+            .map(|value| Weight::from_vb(value).ok_or(E::Weight { field: "total_weight", value }))
+            .transpose()?;
 
         Ok(model::GetBlockStats {
             average_fee: self.average_fee.map(Amount::from_sat),
@@ -656,5 +664,41 @@ mod tests {
             stats.into_model(),
             Err(GetBlockStatsError::FeeRate { field: "average_fee_rate", value: u64::MAX })
         ));
+    }
+
+    #[test]
+    fn block_stats_errors_on_unrepresentable_weight() {
+        // 4_611_686_018_427_387_904 is u64::MAX / 4 + 1, so multiplying by
+        // the witness scale factor overflows.
+        let stats: GetBlockStats =
+            serde_json::from_str(r#"{"total_weight":4611686018427387904}"#).unwrap();
+
+        assert!(matches!(
+            stats.into_model(),
+            Err(GetBlockStatsError::Weight { field: "total_weight", value: 4611686018427387904 })
+        ));
+    }
+
+    #[test]
+    fn block_stats_errors_on_unrepresentable_fee_rate_percentile() {
+        let stats: GetBlockStats = serde_json::from_str(
+            r#"{"feerate_percentiles":[1000,2000,3000,4000,18446744073709551615]}"#,
+        )
+        .unwrap();
+
+        assert!(matches!(
+            stats.into_model(),
+            Err(GetBlockStatsError::FeeRate { field: "fee_rate_percentiles", value: u64::MAX })
+        ));
+    }
+
+    #[test]
+    fn block_stats_converts_fee_rate_percentiles() {
+        let stats: GetBlockStats =
+            serde_json::from_str(r#"{"feerate_percentiles":[1,2,3,4,5]}"#).unwrap();
+
+        let percentiles = stats.into_model().unwrap().fee_rate_percentiles.unwrap();
+        let vbs = percentiles.iter().map(|f| f.to_sat_per_vb_floor()).collect::<Vec<_>>();
+        assert_eq!(vbs, vec![1, 2, 3, 4, 5]);
     }
 }
