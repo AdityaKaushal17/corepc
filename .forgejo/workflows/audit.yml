@@ -8,18 +8,18 @@ on:
   schedule:
     - cron: '0 0 * * *'
 
+# Queue overlapping scheduled audits without a push cancelling their reporting.
+concurrency:
+  group: audit-${{ github.event_name }}-${{ github.ref }}
+
 env:
   RUSTUP_HOME: /home/ci/tmp
   CARGO_HOME: /home/ci/tmp/.cargo
 
 jobs:
   audit:
-    name: Security audit - ${{ matrix.lockfile }}
+    name: Security audit
     runs-on: debian-trixie
-    strategy:
-      fail-fast: false
-      matrix:
-        lockfile: [Cargo.lock, Cargo-minimal.lock, Cargo-recent.lock]
     steps:
       - uses: https://data.forgejo.org/actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98 # v6
       - name: Create rustup home
@@ -30,11 +30,33 @@ jobs:
           rustup default stable
       - name: Install cargo-audit
         run: cargo install --locked cargo-audit
-      - name: Generate fresh Cargo.lock
-        if: ${{ matrix.lockfile == 'Cargo.lock' }}
-        run: cargo generate-lockfile
-      - name: Use ${{ matrix.lockfile }}
-        if: ${{ matrix.lockfile != 'Cargo.lock' }}
-        run: cp ${{ matrix.lockfile }} Cargo.lock
+      # Lockfiles are audited in one job and reported together so that an
+      # advisory shared between lockfiles cannot be filed twice.
       - name: Run cargo audit
-        run: cargo audit
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          REPORT: ${{ github.event_name == 'schedule' }}
+        run: |
+          set -o pipefail
+          result=0
+          lockfiles=(Cargo-minimal.lock Cargo-recent.lock)
+          if cargo generate-lockfile; then
+            lockfiles=(Cargo.lock "${lockfiles[@]}")
+          else
+            echo "Failed to generate a fresh Cargo.lock" >&2
+            result=1
+          fi
+          reports=()
+          for lockfile in "${lockfiles[@]}"; do
+            echo "Auditing $lockfile"
+            reports+=("audit-$lockfile.txt")
+            if ! cargo audit --color never --file "$lockfile" | tee "audit-$lockfile.txt"; then
+              echo "cargo audit reported a failure for $lockfile" >&2
+              result=1
+            fi
+          done
+          if [ "$REPORT" = true ] && ! bash contrib/report-audit.sh "${reports[@]}"; then
+            echo "Failed to report advisories" >&2
+            result=1
+          fi
+          exit "$result"

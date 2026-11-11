@@ -65,3 +65,10 @@ Some code shamelessly stolen from `rust-bitcoincore-rpc` (credit to Steven).
 This library should always compile with any combination of features on **Rust 1.75.0**.
 
 Use `Cargo-minimal.lock` to build the MSRV by copying to `Cargo.lock` and building.
+
+## Security audit
+
+Forgejo audits a freshly resolved lockfile and the minimal and recent lockfiles daily. The scheduled
+audit creates an issue for each RustSec advisory unless its ID already appears in the title of an
+issue or pull request, including closed ones. Yanked crates are reported in the audit log but do not
+create issues.
