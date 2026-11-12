@@ -14,13 +14,13 @@ exclude = ["tests", "contrib"]
 bitcoind = { version = "0.43.0", path = "../bitcoind" }
 corepc-regtest-client = { version = "0.18.0", path = "../regtest-client" }
 electrum-client = { version = "0.25.0", default-features = false }
-log = { version = "0.4" }
+log = { version = "0.4.8" }
 
 [target.'cfg(not(windows))'.dependencies]
 nix = { version = "0.25.0" }
 
 [dev-dependencies]
-env_logger = { version = "0.10" }
+env_logger = { version = "0.10", default-features = false }
 
 [build-dependencies]
 anyhow = { version = "1.0.103", default-features = false, features = ["std"], optional = true }

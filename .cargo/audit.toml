@@ -1,0 +1,12 @@
+# cargo audit config for audit.yml
+
+[advisories]
+ignore = [
+    # Only hit by Cargo-minimal.lock. ring comes from rustls, bytes from
+    # tokio and openssl from native-tls. We do not depend on the first two
+    # directly, and native-tls past 0.2.13 needs rustc 1.80, above MSRV.
+    "RUSTSEC-2025-0004",
+    "RUSTSEC-2025-0009",
+    "RUSTSEC-2025-0022",
+    "RUSTSEC-2026-0007",
+]

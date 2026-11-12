@@ -25,9 +25,9 @@ allowed_duplicates = ["base64"]
 client-sync = ["jsonrpc/bitreq_http"]
 
 [dependencies]
-bitcoin = { version = "0.32.0", default-features = false, features = ["std", "serde"] }
-log = "0.4"
-serde = { version = "1.0.103", default-features = false, features = [ "derive", "alloc" ] }
+bitcoin = { version = "0.32.8", default-features = false, features = ["std", "serde"] }
+log = "0.4.8"
+serde = { version = "1.0.194", default-features = false, features = [ "derive", "alloc" ] }
 serde_json = { version = "1.0.117" }
 types = { package = "corepc-types", version = "0.16.0", path = "../types", default-features = false, features = ["std"] }
 

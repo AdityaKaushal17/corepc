@@ -59,4 +59,4 @@ docsrs *flags:
 
 # Update the recent and minimal lock files.
 update-lock-files:
-  contrib/update-lock-files.sh
+  BITCOIND_SKIP_DOWNLOAD=1 ELECTRSD_SKIP_DOWNLOAD=1 cargo rbmt lock

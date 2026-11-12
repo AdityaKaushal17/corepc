@@ -13,11 +13,11 @@ rust-version = "1.75.0"
 
 [dependencies]
 # For the json-using-serde feature:
-serde = { version = "1.0.101", default-features = false, optional = true }
-serde_json = { version = "1.0.0", default-features = false, features = ["std"], optional = true }
+serde = { version = "1.0.194", default-features = false, optional = true }
+serde_json = { version = "1.0.117", default-features = false, features = ["std"], optional = true }
 
 # For the proxy feature:
-base64 = { version = "0.22", default-features = false, features = ["alloc"], optional = true }
+base64 = { version = "0.22.1", default-features = false, features = ["alloc"], optional = true }
 
 # For rustls-based TLS:
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"], optional = true }
@@ -26,20 +26,20 @@ webpki-roots = { version = "1.0.10", default-features = false, optional = true }
 rustls-webpki = { version = "0.103.16", default-features = false, optional = true }
 
 # For native-tls-based TLS:
-native-tls = { version = "0.2", default-features = false, optional = true }
+native-tls = { version = "0.2.13", default-features = false, optional = true }
 
 # For the async feature:
 tokio = { version = "1.51.6", default-features = false, features = ["rt", "net", "io-util", "time", "sync"], optional = true }
 tokio-rustls = { version = "0.26.4", default-features = false, optional = true }
 tokio-native-tls = { version = "0.3", default-features = false, optional = true }
 
-log = { version = "0.4.0", default-features = false, optional = true }
+log = { version = "0.4.8", default-features = false, optional = true }
 
 [dev-dependencies]
 tiny_http = "0.12"
 tokio = { version = "1.51.6", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
 proptest = { version = "1", default-features = false, features = ["std"] }
-url = { version = "2.4" }
+url = { version = "2.5.4" }
 
 [package.metadata.docs.rs]
 all-features = true

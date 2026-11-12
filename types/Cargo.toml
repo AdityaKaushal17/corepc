@@ -18,8 +18,8 @@ std = ["bitcoin/std"]
 serde-deny-unknown-fields = []
 
 [dependencies]
-bitcoin = { version = "0.32.0", default-features = false, features = ["serde", "base64", "secp-recovery"] }
-serde = { version = "1.0.103", default-features = false, features = [ "derive", "alloc" ] }
+bitcoin = { version = "0.32.8", default-features = false, features = ["serde", "base64", "secp-recovery"] }
+serde = { version = "1.0.194", default-features = false, features = [ "derive", "alloc" ] }
 serde_json = { version = "1.0.117" }
 
 [dev-dependencies]
