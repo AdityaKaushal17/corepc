@@ -1,3 +1,13 @@
+# 0.21.1 - 2026-11-12
+
+* Stop following redirects in both bitreq transports to prevent forwarding RPC credentials to
+  another host. Redirects now fail with `TooManyRedirections` [#739](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/739)
+* Raise dependency floors to the versions tested by the minimal lockfile [#746](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/746)
+* Raise the `futures` development-dependency minimum to v0.3.32, preventing the minimal
+  lockfile from pulling in the unmaintained `pin-utils` (RUSTSEC-2026-0441) through
+  `futures-util` [#762](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/762)
+* Update to use latest `bitreq v0.4.4`.
+
 # 0.21.0 - 2026-09-17
 
 * Update to use latest `bitreq v0.4.0`.

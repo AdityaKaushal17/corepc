@@ -1,6 +1,6 @@
 [package]
 name = "electrsd"
-version = "0.43.2"
+version = "0.44.0"
 authors = ["Riccardo Casatta <riccardo@casatta.it>"]
 description = "Utility to run a regtest electrs process, useful in integration testing environment"
 repository = "https://git.rust-bitcoin.org/rust-bitcoin/corepc"
@@ -11,8 +11,8 @@ categories = ["cryptography::cryptocurrencies", "development-tools::testing"]
 exclude = ["tests", "contrib"]
 
 [dependencies]
-bitcoind = { version = "0.43.0", path = "../bitcoind" }
-corepc-regtest-client = { version = "0.18.0", path = "../regtest-client" }
+bitcoind = { version = "0.44.0", path = "../bitcoind" }
+corepc-regtest-client = { version = "0.19.0", path = "../regtest-client" }
 electrum-client = { version = "0.25.0", default-features = false }
 log = { version = "0.4.8" }
 
@@ -25,7 +25,7 @@ env_logger = { version = "0.10", default-features = false }
 [build-dependencies]
 anyhow = { version = "1.0.103", default-features = false, features = ["std"], optional = true }
 bitcoin_hashes = { version = "0.14", optional = true }
-bitreq = { version = "0.4.3", path = "../bitreq", optional = true, features = ["https"] }
+bitreq = { version = "0.4.4", path = "../bitreq", optional = true, features = ["https"] }
 
 # Please note, it is expected that a single version feature will be enabled however if you enable
 # multiple the highest version number will take precedence.

@@ -1,3 +1,28 @@
+# 0.44.0 - 2026-11-12
+
+- Require the explicit `download` feature to download electrs. Version features and
+  `bitcoind_download` no longer enable it [#741](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/741)
+- Change `downloaded_exe_path` from `Option<String>` to `anyhow::Result<String>`, checking
+  that the executable exists and reporting `NoFeature` or `SkipDownload` when appropriate.
+  Add `ElectrsD::from_downloaded` and `ElectrsD::from_downloaded_with_conf` [#741](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/741)
+- Support `ELECTRSD_DOWNLOAD_DIR` and `ELECTRSD_TARBALL_FILE` to select the download directory
+  or use a local archive [#741](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/741)
+- Remove the `esplora_a33e97e1`, `legacy`, and `all_features` features. Version features now
+  enable earlier versions, with the highest selected version taking precedence. Add `latest`
+  for electrs v0.10.6 and change the default version to v0.8.10. `ElectrsD::wait_height` now
+  requires `electrs_0_9_1` or later, so it is not available with the default features [#744](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/744)
+- Raise the minimum `log` version to v0.4.8 to match the tested minimal lockfile [#746](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/746)
+- Raise the minimum `nix` version to v0.31.2 with default features disabled and only
+  `signal` explicitly enabled. `electrsd` no longer pulls in the unmaintained `pin-utils`
+  through `nix` (RUSTSEC-2026-0441). `Error::Nix` exposes the new nix error type [#762](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/762)
+- Upgrade to latest `bitcoind v0.44.0`, `corepc-regtest-client v0.19.0`, and `bitreq v0.4.4`,
+  including the JSON-RPC redirect fix.
+
+This is a semver-breaking release because of the feature changes, the `downloaded_exe_path`
+signature, new error variants, and the public dependency upgrades. Enable `latest` to retain
+the previous default electrs version and `wait_height`, and add `download` explicitly if
+downloads are needed.
+
 # 0.43.2 - 2026-10-20
 
 - Upgrade to `bitreq v0.4.3` to pick up `webpki-roots v1.0.10` and `rustls-webpki v0.103.16`, which fixes RUSTSEC-2026-0381 and RUSTSEC-2026-0382.
