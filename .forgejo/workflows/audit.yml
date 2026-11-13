@@ -22,6 +22,8 @@ jobs:
     runs-on: debian-trixie
     steps:
       - uses: https://data.forgejo.org/actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98 # v6
+      - name: Test advisory reporting
+        run: bash contrib/test-report-audit.sh
       - name: Create rustup home
         run: mkdir -p "$RUSTUP_HOME"
       - name: Select toolchain
@@ -50,7 +52,7 @@ jobs:
           for lockfile in "${lockfiles[@]}"; do
             echo "Auditing $lockfile"
             reports+=("audit-$lockfile.txt")
-            if ! cargo audit --color never --file "$lockfile" | tee "audit-$lockfile.txt"; then
+            if ! cargo audit --color never --file "$lockfile" 2>&1 | tee "audit-$lockfile.txt"; then
               echo "cargo audit reported a failure for $lockfile" >&2
               result=1
             fi

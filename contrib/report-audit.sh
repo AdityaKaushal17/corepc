@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Creates Forgejo issues for the advisories in plain cargo-audit reports.
+# Capture both cargo-audit stdout and stderr to include clean scans and summaries.
 #
 # Usage: report-audit.sh <cargo-audit output file>...
 
@@ -53,8 +54,14 @@ already_reported() {
 }
 
 report_finding() {
+    if [[ -z "$crate" || -z "$version" ]] ||
+        [[ -z "$id" && "$warning" != yanked ]] ||
+        [[ -n "$id" && ( -z "$advisory_title" || -z "$date" ) ]]; then
+        echo "incomplete cargo-audit finding for crate '$crate' in '$report'" >&2
+        return 1
+    fi
     if [[ -z "$id" ]]; then
-        [[ "$warning" == yanked ]] && echo "Crate $crate was yanked; no issue will be created"
+        echo "Crate $crate was yanked; no issue will be created"
         return 0
     fi
     case "$warning" in
@@ -100,9 +107,37 @@ reset_finding() { crate="" version="" warning="" advisory_title="" date="" id=""
 found=false
 unknown=()
 for report in "$@"; do
+    if [[ ! -s "$report" ]]; then
+        echo "audit report '$report' is empty or missing" >&2
+        exit 1
+    fi
     reset_finding
     in_finding=false
+    saw_audit_status=false
+    findings=0
+    warnings=0
+    vulnerability_summary=""
+    warning_summary=""
     while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$line" =~ ^[[:space:]]*Scanning[[:space:]]+.+[[:space:]]+for[[:space:]]+vulnerabilities[[:space:]]+\([0-9]+[[:space:]]+crate[[:space:]]+dependencies\)[[:space:]]*$ ]] ||
+            [[ "$line" =~ ^[[:space:]]*Success[[:space:]]+No[[:space:]]+vulnerable[[:space:]]+packages[[:space:]]+found!?[[:space:]]*$ ]]; then
+            saw_audit_status=true
+            continue
+        fi
+        if [[ "$line" =~ ^error:[[:space:]]+([0-9]+)[[:space:]]+vulnerabilit(y|ies)[[:space:]]+found!?[[:space:]]*$ ]]; then
+            vulnerability_summary=${BASH_REMATCH[1]}
+            continue
+        fi
+        if [[ "$line" =~ ^warning:[[:space:]]+([0-9]+)[[:space:]]+allowed[[:space:]]+warnings?[[:space:]]+found[[:space:]]*$ ]]; then
+            warning_summary=${BASH_REMATCH[1]}
+            continue
+        fi
+        if $saw_audit_status &&
+            { [[ "$line" =~ ^(error|warning): ]] ||
+              { ! $in_finding && [[ ! "$line" =~ ^[[:space:]]*$ ]] && [[ ! "$line" =~ ^Crate:[[:space:]]+ ]]; }; }; then
+            echo "audit report '$report' contains unrecognized cargo-audit output" >&2
+            exit 1
+        fi
         if [[ "$line" =~ ^([A-Za-z]+):[[:space:]]+(.*)$ ]]; then
             value=${BASH_REMATCH[2]}
             case "${BASH_REMATCH[1]}" in
@@ -113,25 +148,54 @@ for report in "$@"; do
                     reset_finding
                     in_finding=true
                     crate=$value
+                    findings=$((findings + 1))
                     ;;
                 Version) version=$value ;;
-                Warning) warning=$value ;;
+                Warning)
+                    if ! $in_finding || [[ -z "$value" || -n "$warning" ]]; then
+                        echo "incomplete cargo-audit finding for crate '$crate' in '$report'" >&2
+                        exit 1
+                    fi
+                    warning=$value
+                    warnings=$((warnings + 1))
+                    ;;
                 Title) advisory_title=$value ;;
                 Date) date=$value ;;
-                ID) id=$value ;;
+                ID)
+                    if [[ -z "$value" || -n "$id" ]]; then
+                        echo "incomplete cargo-audit finding for crate '$crate' in '$report'" >&2
+                        exit 1
+                    fi
+                    id=$value
+                    ;;
                 URL) url=$value ;;
                 Solution) solution=$value ;;
             esac
         fi
     done <"$report"
+    if ! $saw_audit_status && ((findings == 0)); then
+        echo "audit report '$report' contains unrecognized cargo-audit output" >&2
+        exit 1
+    fi
+    if [[ -n "$vulnerability_summary" && "$vulnerability_summary" != "$((findings - warnings))" ]] ||
+        [[ -n "$warning_summary" && "$warning_summary" != "$warnings" ]]; then
+        echo "audit report '$report' has inconsistent cargo-audit finding counts" >&2
+        exit 1
+    fi
+    if $saw_audit_status &&
+        { [[ $((findings - warnings)) -gt 0 && -z "$vulnerability_summary" ]] ||
+          [[ $warnings -gt 0 && -z "$warning_summary" ]]; }; then
+        echo "audit report '$report' is missing a cargo-audit finding summary" >&2
+        exit 1
+    fi
     if $in_finding; then
         report_finding
     fi
 done
 
-$found || echo "No RustSec advisories to report"
-
 if ((${#unknown[@]})); then
     echo "Unknown cargo-audit warning kinds: ${unknown[*]}" >&2
     exit 1
 fi
+
+$found || echo "No RustSec advisories to report"

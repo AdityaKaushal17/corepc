@@ -71,4 +71,4 @@ Use `Cargo-minimal.lock` to build the MSRV by copying to `Cargo.lock` and buildi
 Forgejo audits a freshly resolved lockfile and the minimal and recent lockfiles daily. The scheduled
 audit creates an issue for each RustSec advisory unless its ID already appears in the title of an
 issue or pull request, including closed ones. Yanked crates are reported in the audit log but do not
-create issues.
+create issues. The workflow fails if an audit report is empty or cannot be parsed.
