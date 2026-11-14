@@ -2,7 +2,7 @@
 
 use bitcoin::amount::ParseAmountError;
 use bitcoin::consensus::encode;
-use bitcoin::{Address, Amount, BlockHash, ScriptBuf, SignedAmount, Transaction, Txid};
+use bitcoin::{Address, Amount, BlockHash, ScriptBuf, SignedAmount, Transaction, Txid, Wtxid};
 
 use super::{
     GetTransaction, GetTransactionDetail, GetTransactionDetailError, GetTransactionError,
@@ -26,7 +26,7 @@ impl GetTransaction {
         let block_height =
             self.block_height.map(|h| crate::to_u32(h, "block_height")).transpose()?;
         let txid = self.txid.parse::<Txid>().map_err(E::Txid)?;
-        let wtxid = self.wtxid.map(|s| s.parse::<Txid>().map_err(E::Wtxid)).transpose()?;
+        let wtxid = self.wtxid.map(|s| s.parse::<Wtxid>().map_err(E::Wtxid)).transpose()?;
         let wallet_conflicts = self
             .wallet_conflicts
             .into_iter()
@@ -145,7 +145,7 @@ impl TransactionItem {
             self.block_height.map(|h| crate::to_u32(h, "block_height")).transpose()?;
         let block_index = self.block_index.map(|h| crate::to_u32(h, "block_index")).transpose()?;
         let txid = self.txid.parse::<Txid>().map_err(E::Txid)?;
-        let wtxid = self.wtxid.parse::<Txid>().map_err(E::Wtxid)?;
+        let wtxid = self.wtxid.parse::<Wtxid>().map_err(E::Wtxid)?;
         let wallet_conflicts = self
             .wallet_conflicts
             .into_iter()
