@@ -41,7 +41,7 @@ bitreq = { version = "0.4.0", path = "../bitreq", features = ["json-using-serde"
 socks = { version = "0.3.4", optional = true}
 
 [dev-dependencies]
-futures = "0.3.11"
+futures = "0.3.32"
 
 [lints.rust]
 unexpected_cfgs = { level = "deny", check-cfg = ['cfg(jsonrpc_fuzz)'] }
