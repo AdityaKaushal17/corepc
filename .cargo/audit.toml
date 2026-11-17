@@ -10,6 +10,10 @@ ignore = [
     "RUSTSEC-2025-0022",
     "RUSTSEC-2026-0007",
 
+    # Only hit by Cargo-minimal.lock, through the proptest dev-dependency.
+    # The unsoundness needs rand's `log` feature, which is not enabled.
+    "RUSTSEC-2026-0097",
+
     # These advisories do not apply. openssl is only used through
     # native-tls, which never calls the affected APIs (`X509Ref::ocsp_responders`
     # and the AES key wrap with padding ciphers in `cipher_update` and
