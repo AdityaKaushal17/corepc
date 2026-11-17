@@ -1,3 +1,22 @@
+# 0.17.0 - 2026-11-12
+
+- Return `Result<u64, CompactSizeError>` from `compact_size_decode` instead of panicking on
+  malformed input, and reject non-canonical encodings in release builds [#738](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/738)
+- Fix PSBT unknown field decoding so the key type is read correctly and `psbt::raw::Key::key`
+  holds only the key data. `psbt::into_unknown` now returns `UnknownMapError`, also
+  wrapped by the `Unknown` variants of `DecodePsbtError`, `PsbtInputError`, and
+  `PsbtOutputError` [#738](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/738)
+- Report unrepresentable `getblockstats` fee rates with `GetBlockStatsError::FeeRate` instead of
+  silently treating them as missing. Change `model::GetBlockStats::fee_rate_percentiles` from
+  `Option<Vec<Option<FeeRate>>>` to `Option<Vec<FeeRate>>` [#747](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/747)
+- Report unrepresentable `getblockstats` weights with `GetBlockStatsError::Weight` instead of
+  silently treating them as missing [#749](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/749)
+- Raise the minimum `bitcoin` version to v0.32.8 and `serde` to v1.0.194 to match the tested
+  minimal lockfile [#746](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/746)
+
+This is a semver-breaking release because public function signatures, error enums, and the
+`GetBlockStats` model have changed.
+
 # 0.16.0 - 2026-09-17
 
 - Drop `model::GetBlockCount`, `model::GetDifficulty`, and `model::RescanBlockchain` newtypes on Rust primitive types [#666](https://github.com/rust-bitcoin/corepc/pull/666)

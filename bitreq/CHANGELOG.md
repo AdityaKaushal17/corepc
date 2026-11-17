@@ -1,3 +1,12 @@
+# 0.4.4 - 2026-11-12
+
+* Raise the minimum `tokio` version to v1.51.6 to address RUSTSEC-2026-0386 [#745](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/745)
+* Raise dependency floors to the versions tested by the minimal lockfile [#746](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/746)
+* Update `openssl` to v0.10.78 in the minimal and recent workspace lockfiles, addressing
+  RUSTSEC-2026-0463, RUSTSEC-2026-0473, RUSTSEC-2026-0475, RUSTSEC-2026-0478 and
+  RUSTSEC-2026-0479 for those locked builds. This does not enforce v0.10.78 as a minimum for
+  downstream `native-tls` builds [#762](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/762)
+
 # 0.4.3 - 2026-10-20
 
 * Bump `webpki-roots` to v1.0.10 and `rustls-webpki` to v0.103.16, which fixes RUSTSEC-2026-0381 and RUSTSEC-2026-0382.

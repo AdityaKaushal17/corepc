@@ -1,3 +1,15 @@
+# 0.44.0 - 2026-11-12
+
+- Check that the downloaded executable exists before returning its path, allowing `exe_path`
+  to fall back to `PATH` when it is missing [#741](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/741)
+- Raise the minimum `log` version to v0.4.8 and `tempfile` to v3.7.0 to match the tested
+  minimal lockfile [#746](https://git.rust-bitcoin.org/rust-bitcoin/corepc/pulls/746)
+- Upgrade to latest `corepc-regtest-client v0.19.0` and `bitreq v0.4.4`, including the JSON-RPC
+  redirect fix.
+
+This is a semver-breaking release because the re-exported `corepc-regtest-client` and
+`corepc-types` APIs have changed.
+
 # 0.43.2 - 2026-10-20
 
 - Upgrade to `bitreq v0.4.3` to pick up `webpki-roots v1.0.10` and `rustls-webpki v0.103.16`, which fixes RUSTSEC-2026-0381 and RUSTSEC-2026-0382.
