@@ -117,3 +117,33 @@ async fn cancelled_request_does_not_hang_connection() {
     // connection rather than reusing the stuck one.
     assert_eq!(conn_count.load(Ordering::SeqCst), 2, "expected a fresh connection for recovery");
 }
+
+/// A pipelined request queued behind a dropped request must not wait for the
+/// abandoned response: it should retry over a fresh connection.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn cancelled_pipelined_request_does_not_hang_connection() {
+    let (request_received_tx, mut request_received_rx) = oneshot::channel();
+    let (addr, conn_count) = spawn_stalling_server(request_received_tx).await;
+    let url = format!("http://{}/", addr);
+
+    let client = bitreq::Client::new(1);
+
+    let mut cancelled_fut = Box::pin(
+        client.send_async(bitreq::Request::new(bitreq::Method::Get, &url).with_pipelining()),
+    );
+    tokio::select! {
+        res = &mut cancelled_fut => panic!("unanswered request unexpectedly completed: {res:?}"),
+        _ = &mut request_received_rx => {}
+    }
+    drop(cancelled_fut);
+
+    let second_request = bitreq::Request::new(bitreq::Method::Get, &url)
+        .with_pipelining()
+        .with_timeout(Duration::from_secs(2));
+    let response = tokio::time::timeout(Duration::from_secs(5), client.send_async(second_request))
+        .await
+        .expect("pipelined request after a cancelled request hung")
+        .expect("pipelined request after a cancelled request should succeed");
+    assert_eq!(response.status_code, 200);
+    assert_eq!(conn_count.load(Ordering::SeqCst), 2, "expected a fresh connection for recovery");
+}
