@@ -459,6 +459,7 @@ macro_rules! maybe_await {
         $e
     };
 }
+#[cfg(feature = "proxy")]
 pub(crate) use maybe_await;
 
 #[cfg(feature = "async")]
