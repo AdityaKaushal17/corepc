@@ -144,6 +144,14 @@ fn hidden__get_orphan_txs__modelled() {
             .unwrap();
     }
 
+    // sendmsgtopeer only queues the messages, wait for node2 to process them.
+    for _ in 0..100 {
+        if node2.client.get_orphan_txs().expect("getorphantxs").0.len() == NUM_ORPHANS as usize {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+
     let json_v0: GetOrphanTxs = node2.client.get_orphan_txs().expect("getorphantxs");
     let json_v1: GetOrphanTxsVerboseOne =
         node2.client.get_orphan_txs_verbosity_1().expect("getorphantxs 1");
