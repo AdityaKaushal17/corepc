@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 
 use bitcoin::consensus::encode;
-use bitcoin::{Amount, BlockHash, Psbt, SignedAmount, Transaction, Txid};
+use bitcoin::{Amount, BlockHash, Psbt, SignedAmount, Transaction, Txid, Wtxid};
 
 use super::{
     CreateWallet, GetBalances, GetBalancesError, GetTransaction, GetTransactionError,
@@ -55,7 +55,7 @@ impl GetTransaction {
         let block_height =
             self.block_height.map(|h| crate::to_u32(h, "block_height")).transpose()?;
         let txid = self.txid.parse::<Txid>().map_err(E::Txid)?;
-        let wtxid = self.wtxid.map(|s| s.parse::<Txid>().map_err(E::Wtxid)).transpose()?;
+        let wtxid = self.wtxid.map(|s| s.parse::<Wtxid>().map_err(E::Wtxid)).transpose()?;
         let wallet_conflicts = self
             .wallet_conflicts
             .into_iter()

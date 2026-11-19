@@ -6,7 +6,7 @@ use bitcoin::hex::FromHex;
 use bitcoin::key::PublicKey;
 use bitcoin::{
     bip32, Address, BlockHash, ScriptBuf, SignedAmount, Transaction, Txid, WitnessProgram,
-    WitnessVersion,
+    WitnessVersion, Wtxid,
 };
 
 use super::{
@@ -197,7 +197,7 @@ impl GetTransaction {
         let block_height =
             self.block_height.map(|h| crate::to_u32(h, "block_height")).transpose()?;
         let txid = self.txid.parse::<Txid>().map_err(E::Txid)?;
-        let wtxid = self.wtxid.map(|s| s.parse::<Txid>().map_err(E::Wtxid)).transpose()?;
+        let wtxid = self.wtxid.map(|s| s.parse::<Wtxid>().map_err(E::Wtxid)).transpose()?;
         let wallet_conflicts = self
             .wallet_conflicts
             .into_iter()
@@ -297,7 +297,7 @@ impl TransactionItem {
             self.block_height.map(|h| crate::to_u32(h, "block_height")).transpose()?;
         let block_index = self.block_index.map(|h| crate::to_u32(h, "block_index")).transpose()?;
         let txid = self.txid.parse::<Txid>().map_err(E::Txid)?;
-        let wtxid = self.wtxid.parse::<Txid>().map_err(E::Wtxid)?;
+        let wtxid = self.wtxid.parse::<Wtxid>().map_err(E::Wtxid)?;
         let wallet_conflicts = self
             .wallet_conflicts
             .into_iter()

@@ -12,7 +12,7 @@ use bitcoin::bip32::{Xpriv, Xpub};
 use bitcoin::hashes::hash160;
 use bitcoin::{
     bip32, sign_message, Address, Amount, BlockHash, FeeRate, PrivateKey, Psbt, PublicKey,
-    ScriptBuf, SignedAmount, Transaction, Txid, WitnessProgram, WitnessVersion,
+    ScriptBuf, SignedAmount, Transaction, Txid, WitnessProgram, WitnessVersion, Wtxid,
 };
 use serde::{Deserialize, Serialize};
 
@@ -352,7 +352,7 @@ pub struct GetTransaction {
     /// The transaction id.
     pub txid: Txid,
     /// The hash of serialized transaction, including witness data. v24 and later only.
-    pub wtxid: Option<Txid>,
+    pub wtxid: Option<Wtxid>,
     /// Confirmed transactions that have been detected by the wallet to conflict with this transaction.
     pub wallet_conflicts: Vec<Txid>,
     /// Only if 'category' is 'send'. The txid if this tx was replaced. v23 and later only.
@@ -628,7 +628,7 @@ pub struct TransactionItem {
     /// Available for 'send' and 'receive' category of transactions.
     pub txid: Option<Txid>,
     /// The hash of serialized transaction, including witness data. v24 and later only.
-    pub wtxid: Option<Txid>,
+    pub wtxid: Option<Wtxid>,
     /// Conflicting transaction ids. Only documented from v0.20 and later.
     pub wallet_conflicts: Option<Vec<Txid>>,
     /// The txid if this tx was replaced. v23 and later only.
