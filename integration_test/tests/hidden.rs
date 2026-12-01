@@ -4,13 +4,17 @@
 
 #![allow(non_snake_case)] // Test names intentionally use double underscore.
 
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v28_and_below"))]
 use std::collections::HashMap;
 
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v28_and_below"))]
 use bitcoin::hashes::Hash;
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v28_and_below"))]
 use bitcoin::hex::DisplayHex;
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v28_and_below"))]
 use bitcoin::{
     absolute, consensus, transaction, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn,
@@ -98,6 +102,7 @@ fn hidden__estimate_raw_fee__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Orphan entries gained vsize fields.
 #[cfg(not(feature = "v28_and_below"))]
 fn hidden__get_orphan_txs__modelled() {
     // We use node1 to send node2 orphan transactions via a P2P `tx` message.

@@ -17,6 +17,7 @@ pub mod v28;
 pub mod v29;
 pub mod v30;
 pub mod v31;
+pub mod v32;
 
 use crate::Version;
 
@@ -40,6 +41,7 @@ pub fn all_methods(version: Version) -> Vec<String> {
         V29 => v29::METHODS,
         V30 => v30::METHODS,
         V31 => v31::METHODS,
+        V32 => v32::METHODS,
     };
 
     list.iter().map(|m| m.name.to_string()).collect()
@@ -84,6 +86,7 @@ impl Method {
             V29 => v29::METHODS,
             V30 => v30::METHODS,
             V31 => v31::METHODS,
+            V32 => v32::METHODS,
         };
 
         list.iter().find(|&method| method.name == name)

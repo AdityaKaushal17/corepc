@@ -2,7 +2,7 @@
 
 Blocking JSON-RPC client for testing against specific versions of Bitcoin Core.
 
-This crate provides version-specific blocking clients (`v17` through `v31`) intended for
+This crate provides version-specific blocking clients (`v17` through `v32`) intended for
 integration and regtest testing. It is used by [`bitcoind`](https://crates.io/crates/bitcoind)
 and the `corepc` integration test suite.
 

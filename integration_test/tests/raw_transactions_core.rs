@@ -4,11 +4,14 @@
 
 #[cfg(not(feature = "v21_and_below"))]
 use bitcoin::PublicKey;
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v20_and_below"))]
 use bitcoin::Transaction;
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v17"))]
 use bitcoin::{Amount, Psbt};
 use bitcoind::vtype::*;
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v17"))]
 use bitcoind::{Input, Output};
 use integration_test::{BitcoinD, BitcoinDExt as _, Wallet};
@@ -26,6 +29,7 @@ fn get_raw_transaction_verbose_mined_has_block_hash() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): testmempoolaccept gained vsize fields.
 #[cfg(not(feature = "v20_and_below"))]
 fn test_mempool_accept_allowed_has_optional_fields() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -60,6 +64,7 @@ fn test_mempool_accept_rejected_has_reason() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v17"))]
 fn analyze_psbt_has_estimates_after_wallet_process() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -77,6 +82,7 @@ fn analyze_psbt_has_estimates_after_wallet_process() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v19_and_below"))]
 fn decode_psbt_has_witness_utxo_after_utxo_update() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -92,6 +98,7 @@ fn decode_psbt_has_witness_utxo_after_utxo_update() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v19_and_below"))]
 fn decode_psbt_input_final_witness_after_signing() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -107,6 +114,7 @@ fn decode_psbt_input_final_witness_after_signing() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v22_and_below"))]
 fn decode_psbt_input_bip32_derivs_for_unfinalized_psbt() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -203,6 +211,7 @@ fn get_raw_transaction_verbose_with_blockhash_is_in_active_chain() {
     assert_eq!(json.in_active_chain, Some(true));
 }
 
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v17"))]
 fn build_inputs_outputs(node: &BitcoinD) -> (Vec<Input>, Vec<Output>) {
     let (_, tx) = node.create_mined_transaction();
@@ -232,6 +241,7 @@ fn build_inputs_outputs(node: &BitcoinD) -> (Vec<Input>, Vec<Output>) {
     (inputs, outputs)
 }
 
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v17"))]
 fn build_psbt(node: &BitcoinD) -> Psbt {
     let (inputs, outputs) = build_inputs_outputs(node);
@@ -239,6 +249,7 @@ fn build_psbt(node: &BitcoinD) -> Psbt {
     json.into_model().unwrap().0
 }
 
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 #[cfg(not(feature = "v20_and_below"))]
 fn build_and_sign_unbroadcast_tx(node: &BitcoinD) -> Transaction {
     let (inputs, outputs) = build_inputs_outputs(node);

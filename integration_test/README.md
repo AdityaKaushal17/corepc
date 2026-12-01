@@ -33,6 +33,7 @@ alias test28='BITCOIND_EXE=/opt/bitcoin-28.2/bin/bitcoind cargo test --features=
 alias test29='BITCOIND_EXE=/opt/bitcoin-29.0/bin/bitcoind cargo test --features=29_0'
 alias test30='BITCOIND_EXE=/opt/bitcoin-30.2/bin/bitcoind cargo test --features=30_2'
 alias test31='BITCOIND_EXE=/opt/bitcoin-31.1/bin/bitcoind cargo test --features=31_1'
+alias test32='BITCOIND_EXE=/opt/bitcoin-32.1/bin/bitcoind cargo test --features=32_1'
 ```
 
 ## Bitcoin Core Tests

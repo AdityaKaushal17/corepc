@@ -51,6 +51,8 @@ pub enum Version {
     V30,
     /// Bitcoin Core v31.
     V31,
+    /// Bitcoin Core v32.
+    V32,
 }
 
 impl Version {
@@ -72,6 +74,7 @@ impl Version {
             "v29" | "29" => Ok(Version::V29),
             "v30" | "30" => Ok(Version::V30),
             "v31" | "31" => Ok(Version::V31),
+            "v32" | "32" => Ok(Version::V32),
             other => Err(anyhow::Error::msg(format!("unknown version: '{}'", other))),
         }
     }
@@ -96,6 +99,7 @@ impl fmt::Display for Version {
             V29 => "v29",
             V30 => "v30",
             V31 => "v31",
+            V32 => "v32",
         };
         fmt::Display::fmt(&s, f)
     }

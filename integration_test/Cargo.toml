@@ -17,6 +17,7 @@ latest = ["31_1"]
 
 # Enable the same feature in `bitcoind` and the version feature here.
 # All minor releases of the latest three versions.
+32_1 = ["v32_and_below", "bitcoind/32_1"]
 31_1 = ["v31_and_below", "bitcoind/31_1"]
 31_0 = ["v31_and_below", "bitcoind/31_0"]
 30_2 = ["v30_and_below", "bitcoind/30_2"]
@@ -40,7 +41,8 @@ latest = ["31_1"]
 # Each major version is tested with the same client.
 # A specific range of versions can be specified e.g. for 24-26:
 # #[cfg(all(feature = "v26_and_below", not(feature = "v23_and_below")))]
-v31_and_below = []
+v32_and_below = []
+v31_and_below = ["v32_and_below"]
 v30_and_below = ["v31_and_below"]
 v29_and_below = ["v30_and_below"]
 v28_and_below = ["v29_and_below"]

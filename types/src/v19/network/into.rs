@@ -19,6 +19,8 @@ impl GetNetworkInfo {
             local_services_names: Some(self.local_services_names),
             local_relay: self.local_relay,
             time_offset: self.time_offset,
+            tx_send_rate: None,
+            inv_buckets: None,
             connections: self.connections,
             connections_in: None,
             connections_out: None,

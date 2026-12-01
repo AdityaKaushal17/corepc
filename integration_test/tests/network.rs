@@ -4,6 +4,10 @@
 
 #![allow(non_snake_case)] // Test names intentionally use double underscore.
 
+#[cfg(not(feature = "v31_and_below"))]
+use bitcoin::hashes::{sha256, Hash as _};
+#[cfg(not(feature = "v31_and_below"))]
+use bitcoin::hex;
 use bitcoind::vtype::*; // All the version specific types.
 use bitcoind::{mtype, AddNodeCommand, SetBanCommand};
 use integration_test::{BitcoinD, BitcoinDExt as _, Wallet};
@@ -41,6 +45,23 @@ fn network__disconnect_node() {
     let peer = peers.0.first().expect("should have at least one peer");
 
     let _: () = node2.client.disconnect_node(&peer.address).expect("disconnectnode");
+}
+
+#[test]
+#[cfg(not(feature = "v31_and_below"))]
+fn network__export_asmap__modelled() {
+    let node = BitcoinD::with_wallet(Wallet::None, &[]);
+    let path = integration_test::random_tmp_file();
+
+    let json: ExportAsmap = node.client.export_asmap(&path).expect("exportasmap");
+    let model: Result<mtype::ExportAsmap, hex::HexToArrayError> = json.into_model();
+    let asmap = model.unwrap();
+
+    let data = std::fs::read(&path).expect("read exported asmap file");
+    assert_eq!(asmap.bytes_written, data.len() as u64);
+    assert_eq!(asmap.file_hash, sha256::Hash::hash(&data));
+
+    std::fs::remove_file(&path).expect("removefile");
 }
 
 #[test]

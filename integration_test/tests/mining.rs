@@ -85,6 +85,7 @@ fn mining__get_prioritised_transactions__modelled() {
 
     // modified_fee is only returned in v27 and above
     #[cfg(not(feature = "v26_and_below"))]
+    #[cfg(feature = "v31_and_below")] // TODO(v32): gettransaction gained alternate_wtxids.
     {
         let transaction = node.client.get_transaction(txid).expect("gettransaction");
         let transaction = transaction.into_model().unwrap();

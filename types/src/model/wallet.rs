@@ -54,6 +54,13 @@ pub enum Bip125Replaceable {
     Unknown,
 }
 
+/// Models the result of JSON-RPC method `addhdkey`.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub struct AddHdKey {
+    /// The xpub of the HD key that was added to the wallet.
+    pub xpub: Xpub,
+}
+
 /// Models the result of JSON-RPC method `addmultisigaddress`.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct AddMultisigAddress {
@@ -89,6 +96,17 @@ pub struct CreateWallet {
     pub name: String,
     /// Warning messages, if any, related to creating and loading the wallet.
     pub warnings: Vec<String>,
+}
+
+/// Models the result of JSON-RPC method `derivehdkey`.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub struct DeriveHdKey {
+    /// Fingerprint and derivation path of the derived key, for use in descriptors.
+    pub origin: bip32::KeySource,
+    /// The extended public key.
+    pub xpub: Xpub,
+    /// The extended private key if "private" is true.
+    pub xpriv: Option<Xpriv>,
 }
 
 /// Models the result of JSON-RPC method `dumpprivkey`.

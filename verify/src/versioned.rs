@@ -28,7 +28,8 @@ pub fn methods_and_status(version: Version) -> Result<Vec<Method>> {
         .with_context(|| format!("Failed to grep rustdocs in {}", path.display()))?;
     let reader = io::BufReader::new(file);
 
-    let re = Regex::new(r"\/\/\! \| ([a-z]+) .* \| ([a-z +]+?) \|.*\|").unwrap();
+    // Method names may contain a '.' e.g., `rpc.discover`.
+    let re = Regex::new(r"\/\/\! \| ([a-z.]+) .* \| ([a-z +]+?) \|.*\|").unwrap();
 
     let mut methods = Vec::new();
 
@@ -110,7 +111,8 @@ pub fn returns_map(version: Version) -> Result<std::collections::BTreeMap<String
         .with_context(|| format!("Failed to grep rustdocs in {}", path.display()))?;
     let reader = io::BufReader::new(file);
 
-    let re = Regex::new(r"//! \| ([a-z]+) .* \| ([a-z +]+?) \|.*\|").unwrap();
+    // Method names may contain a '.' e.g., `rpc.discover`.
+    let re = Regex::new(r"//! \| ([a-z.]+) .* \| ([a-z +]+?) \|.*\|").unwrap();
 
     let mut map: BTreeMap<String, ReturnsDoc> = BTreeMap::new();
     for line in reader.lines() {

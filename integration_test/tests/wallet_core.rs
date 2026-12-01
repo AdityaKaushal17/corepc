@@ -11,6 +11,7 @@ use bitcoind::AddressType;
 use integration_test::{BitcoinD, BitcoinDExt as _, Wallet};
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 #[cfg(not(feature = "v19_and_below"))]
 fn get_transaction_block_fields_present_after_mining() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -40,6 +41,7 @@ fn get_wallet_info_has_birthtime() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn get_transaction_send_has_fee_and_details() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -55,6 +57,7 @@ fn get_transaction_send_has_fee_and_details() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 #[cfg(not(feature = "v23_and_below"))]
 fn list_transactions_send_entry_has_address_and_block() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -98,6 +101,7 @@ fn list_unspent_utxos_have_descriptor() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn list_since_block_has_coinbase_with_generated_true() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -132,6 +136,7 @@ fn get_hd_keys_returns_xpriv_when_private() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 #[cfg(not(feature = "v23_and_below"))]
 fn list_transactions_labeled_address_has_label() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -179,6 +184,7 @@ fn get_wallet_info_has_last_processed_block() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): getbalances gained nonmempool.
 #[cfg(not(feature = "v25_and_below"))]
 fn get_balances_has_last_processed_block() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -236,6 +242,7 @@ fn get_address_info_has_parent_descriptor() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn get_transaction_send_detail_has_negative_fee() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -252,6 +259,7 @@ fn get_transaction_send_detail_has_negative_fee() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 #[cfg(not(feature = "v23_and_below"))]
 fn get_transaction_received_detail_has_parent_descs() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -268,6 +276,7 @@ fn get_transaction_received_detail_has_parent_descs() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn list_since_block_last_block_is_best() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -329,6 +338,7 @@ fn list_received_by_address_aggregates_amount_across_txids() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn list_transactions_yields_both_send_and_receive() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();

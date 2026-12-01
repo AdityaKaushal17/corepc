@@ -6,6 +6,7 @@
 
 #[cfg(not(feature = "v23_and_below"))]
 use bitcoin::OutPoint;
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 use bitcoin::{Amount, Txid};
 use bitcoind::mtype;
 use bitcoind::vtype::*;
@@ -176,6 +177,7 @@ fn get_chain_tips_active_tip_matches_best() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn get_mempool_entry_height_and_no_parents() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -285,6 +287,7 @@ fn get_block_verbose_three_non_coinbase_has_prevouts() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn get_mempool_entry_spent_by_contains_child() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -310,6 +313,7 @@ fn get_raw_mempool_sequence_includes_tx() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn get_mempool_ancestors_verbose_keyed_by_parent_txid() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -406,6 +410,7 @@ fn get_block_stats_v25_actual_utxo_fields() {
     assert!(json.utxo_size_increase_actual.is_some());
 }
 
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 fn create_child_spending_parent(node: &BitcoinD, parent: Txid) -> Txid {
     use bitcoind::{Input, Output};
     let inputs = vec![Input { txid: parent, vout: 0, sequence: None }];

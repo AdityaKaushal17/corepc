@@ -10,7 +10,7 @@ use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bitcoin::address::{self, Address, KnownHrp, NetworkChecked};
-use bitcoin::bip32::{Xpriv, Xpub};
+use bitcoin::bip32::{self, Xpriv, Xpub};
 use bitcoin::{
     amount, hex, key, psbt, secp256k1, sign_message, Amount, CompressedPublicKey, FeeRate, Network,
     PrivateKey, PublicKey,
@@ -56,6 +56,20 @@ fn wallet__abort_rescan() {
 
     let json: AbortRescan = node.client.abort_rescan().expect("abortrescan");
     assert!(!json.0); // No rescan running, abort should return false
+}
+
+#[test]
+#[cfg(not(feature = "v31_and_below"))]
+fn wallet__add_hd_key__modelled() {
+    let node = BitcoinD::with_wallet(Wallet::Default, &[]);
+
+    let json: AddHdKey = node.client.add_hd_key().expect("addhdkey");
+    let model: Result<mtype::AddHdKey, bip32::Error> = json.into_model();
+    let xpub = model.unwrap().xpub;
+
+    // The new key is added to the wallet in an `unused(KEY)` descriptor.
+    let hd_keys = node.client.get_hd_keys().expect("gethdkeys").into_model().unwrap().0;
+    assert!(hd_keys.iter().any(|hd_key| hd_key.xpub == xpub));
 }
 
 #[test]
@@ -166,6 +180,35 @@ fn wallet__create_wallet_descriptor() {
 }
 
 #[test]
+#[cfg(not(feature = "v31_and_below"))]
+fn wallet__derive_hd_key__modelled() {
+    let node = BitcoinD::with_wallet(Wallet::Default, &[]);
+    let path = "m/87h/0h/0h";
+
+    let json: DeriveHdKey = node.client.derive_hd_key(path).expect("derivehdkey");
+    let model: Result<mtype::DeriveHdKey, DeriveHdKeyError> = json.into_model();
+    let derived = model.unwrap();
+    assert!(derived.xpriv.is_none());
+
+    // The default wallet has a single HD key, the one used for the derivation.
+    let hd_keys = node.client.get_hd_keys().expect("gethdkeys").into_model().unwrap().0;
+    let (fingerprint, derivation_path) = &derived.origin;
+    assert_eq!(*fingerprint, hd_keys[0].xpub.fingerprint());
+    assert_eq!(*derivation_path, path.parse::<bip32::DerivationPath>().unwrap());
+
+    // The extended private key is only returned when explicitly requested.
+    let json: DeriveHdKey = node
+        .client
+        .call("derivehdkey", &[path.into(), bitcoind::serde_json::json!({ "private": true })])
+        .expect("derivehdkey private");
+    let derived_private = json.into_model().unwrap();
+    let xpriv = derived_private.xpriv.expect("xpriv");
+    let secp = secp256k1::Secp256k1::new();
+    assert_eq!(Xpub::from_priv(&secp, &xpriv), derived.xpub);
+    assert_eq!(derived_private.xpub, derived.xpub);
+}
+
+#[test]
 #[cfg(feature = "v29_and_below")]
 fn wallet__dump_priv_key__modelled() {
     // As of Core v23 the default wallet is an native descriptor wallet which does not
@@ -227,6 +270,25 @@ fn wallet__encrypt_wallet() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
 
     let _: EncryptWallet = node.client.encrypt_wallet("test-passphrase").expect("encryptwallet");
+}
+
+#[test]
+#[cfg(not(feature = "v31_and_below"))]
+fn wallet__export_watch_only_wallet() {
+    let node = BitcoinD::with_wallet(Wallet::Default, &[]);
+    let destination = integration_test::random_tmp_file();
+
+    let json: ExportWatchOnlyWallet =
+        node.client.export_watch_only_wallet(&destination).expect("exportwatchonlywallet");
+    assert!(destination.is_file(), "exported wallet should be a file at the destination");
+    assert!(!json.exported_file.is_empty());
+
+    // The exported file is a wallet that can be restored.
+    let restored: RestoreWallet =
+        node.client.restore_wallet("watch_only", &destination).expect("restorewallet");
+    assert_eq!(restored.name, "watch_only");
+
+    fs::remove_file(&destination).expect("removefile");
 }
 
 #[test]
@@ -294,6 +356,7 @@ fn wallet__get_balance__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): getbalances gained nonmempool.
 #[cfg(not(feature = "v18_and_below"))]
 fn wallet__get_balances__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -380,6 +443,7 @@ fn wallet__get_received_by_label__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn wallet__get_transaction__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -616,6 +680,7 @@ fn wallet__list_received_by_address__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn wallet__list_since_block__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -633,6 +698,7 @@ fn wallet__list_since_block__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Wallet transactions gained alternate_wtxids.
 fn wallet__list_transactions__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
 
@@ -882,6 +948,7 @@ fn wallet__new_keypool() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v20_and_below"))]
 fn wallet__psbt_bump_fee__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -901,6 +968,7 @@ fn wallet__psbt_bump_fee__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): removeprunedfunds is deprecated.
 fn wallet__remove_pruned_funds() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
@@ -1095,6 +1163,7 @@ fn wallet__simulate_raw_transaction__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn wallet__wallet_create_funded_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -1114,6 +1183,7 @@ fn wallet__wallet_create_funded_psbt__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn wallet__wallet_process_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();

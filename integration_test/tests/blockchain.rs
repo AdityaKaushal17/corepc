@@ -41,6 +41,7 @@ fn blockchain__dump_tx_out_set__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Regtest assumeutxo hash changed.
 #[cfg(not(feature = "v25_and_below"))]
 fn blockchain__load_tx_out_set__modelled() {
     // Regtest `loadtxoutset` requires replicating Bitcoin Core's C++
@@ -467,6 +468,7 @@ fn blockchain__get_mempool_ancestors__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn blockchain__get_mempool_ancestors_verbose__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -499,6 +501,7 @@ fn blockchain__get_mempool_descendants__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn blockchain__get_mempool_descendants_verbose__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -519,6 +522,7 @@ fn blockchain__get_mempool_descendants_verbose__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn blockchain__get_mempool_entry__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -536,6 +540,7 @@ fn blockchain__get_mempool_entry__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): getmempoolinfo dropped fullrbf.
 fn blockchain__get_mempool_info__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -556,6 +561,7 @@ fn blockchain__get_mempool_info__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Mempool entry fields changed.
 fn blockchain__get_raw_mempool__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();

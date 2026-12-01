@@ -18,7 +18,7 @@ use verify::method::{Method, Return};
 use verify::versioned::{self, Status};
 use verify::{method, model, reexports, ssot, Version};
 
-const VERSIONS: [Version; 15] = [
+const VERSIONS: [Version; 16] = [
     Version::V17,
     Version::V18,
     Version::V19,
@@ -34,6 +34,7 @@ const VERSIONS: [Version; 15] = [
     Version::V29,
     Version::V30,
     Version::V31,
+    Version::V32,
 ];
 
 fn main() -> Result<()> {

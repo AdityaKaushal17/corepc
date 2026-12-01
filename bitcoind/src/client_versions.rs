@@ -6,7 +6,10 @@
 
 #![allow(unused_imports)] // Not all users need the json types.
 
-#[cfg(feature = "31_0")]
+#[cfg(feature = "32_1")]
+pub use corepc_regtest_client::{v32::*, types::v32 as vtype};
+
+#[cfg(all(feature = "31_0", not(feature = "32_1")))]
 pub use corepc_regtest_client::{v31::*, types::v31 as vtype};
 
 #[cfg(all(feature = "30_2", not(feature = "31_0")))]

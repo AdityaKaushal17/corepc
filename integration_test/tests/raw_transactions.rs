@@ -18,6 +18,7 @@ use bitcoind::{mtype, Input, Output};
 use integration_test::{test_keys, BitcoinD, BitcoinDExt as _, Wallet}; // All the version specific types.
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v17"))] // analyzepsbt was added in v0.18.
 fn raw_transactions__analyze_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -30,6 +31,7 @@ fn raw_transactions__analyze_psbt__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn raw_transactions__combine_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -104,6 +106,7 @@ fn raw_transactions__combine_raw_transaction__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn raw_transactions__convert_to_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
@@ -116,6 +119,7 @@ fn raw_transactions__convert_to_psbt__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn raw_transactions__create_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
@@ -132,6 +136,7 @@ fn raw_transactions__create_raw_transaction__modelled() {
 // Tests PSBT decoding across Bitcoin Core versions.
 // Version-specific assertions are gated below.
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn raw_transactions__decode_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
@@ -183,6 +188,7 @@ fn raw_transactions__decode_psbt__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn raw_transactions__decode_psbt__unknown__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
@@ -266,6 +272,7 @@ fn arbitrary_multisig_script() -> ScriptBuf {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 fn raw_transactions__finalize_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -296,6 +303,7 @@ fn raw_transactions__send_raw_transaction__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Verbose transactions gained vsize_adjusted.
 fn raw_transactions__get_raw_transaction__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &["-txindex"]);
     node.fund_wallet();
@@ -328,6 +336,7 @@ fn raw_transactions__get_raw_transaction__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v17"))]
 fn raw_transactions__join_psbts__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -413,6 +422,7 @@ fn raw_transactions__submit_package__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): testmempoolaccept gained vsize fields.
 fn raw_transactions__test_mempool_accept__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
     node.fund_wallet();
@@ -442,6 +452,7 @@ fn raw_transactions__test_mempool_accept__modelled() {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): PSBT v2 is now the default.
 #[cfg(not(feature = "v17"))]
 fn raw_transactions__utxo_update_psbt__modelled() {
     let node = BitcoinD::with_wallet(Wallet::Default, &[]);
@@ -685,6 +696,7 @@ fn create_utxo(node: &BitcoinD) -> (Address, Transaction, Txid, TxOut, u64) {
 }
 
 // Creates a PSBT using client to do RPC call `create_psbt`.
+#[cfg(feature = "v31_and_below")] // TODO(v32): Only used by gated tests.
 fn create_a_psbt(node: &BitcoinD) -> Psbt {
     let (_addr, _tx, txid, tx_out, vout) = create_utxo(node);
 
@@ -718,6 +730,7 @@ fn create_a_psbt(node: &BitcoinD) -> Psbt {
 }
 
 #[test]
+#[cfg(feature = "v31_and_below")] // TODO(v32): Requires -privatebroadcast with Tor or I2P.
 #[cfg(not(feature = "v30_and_below"))]
 fn raw_transactions__get_private_broadcast_info__modelled() {
     let node = BitcoinD::with_wallet(Wallet::None, &[]);

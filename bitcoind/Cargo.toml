@@ -39,11 +39,13 @@ bitreq = { version = "0.4.4", path = "../bitreq", features = ["https"], optional
 # - `cargo test --no-default-features` does not build, you MUST enable a version feature.
 [features]
 default = ["0_17_2"]
+# TODO: Set this to 32_1 after all the TODOs are cleared from `types/src/v32/mod.rs`.
 latest = ["31_1"]
 
 download = ["anyhow", "bitcoin_hashes", "bitreq"]
 
 # We support all minor releases of the latest three versions.
+32_1 = ["31_1"]
 31_1 = ["31_0"]
 31_0 = ["30_2"]
 30_2 = ["29_0"]
